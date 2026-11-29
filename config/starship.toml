@@ -1,11 +1,41 @@
 add_newline = false
 
+# Workaround for Starship 1.x: `$vcs` (and `jj_*` modules) are not part of `$all` yet.
+# Tracked for Starship v2: https://github.com/starship/starship/issues/7760
+#
+# To unwind for Starship v2 (once `$vcs` replaces individual VCS modules in `$all`):
+#   1. Delete the `format` line below.
+#   2. Remove `disabled = true` from `[git_branch]` and delete the `[git_commit]`,
+#      `[git_state]`, `[git_metrics]`, and `[git_status]` blocks below.
+#   3. Keep `[vcs]` only if v2 still orders `"git"` ahead of `"jj"` for colocated repos.
+format = "$username$hostname$localip$shlvl$singularity$kubernetes$directory$vcsh$vcs$all"
+
+[vcs]
+# Prefer Jujutsu over Git in colocated repos (default puts "git" first)
+order = ["jj", "git", "hg", "pijul", "fossil"]
+
+[jj_bookmark]
+symbol = "🌱 "
+
 [battery]
 discharging_symbol = "🪫"
 empty_symbol = "🪫"
 
 [git_branch]
 symbol = "🌱 "
+disabled = true # Workaround: rendered via `$vcs`; prevents duplicate output from `$all`
+
+[git_commit]
+disabled = true # Workaround: rendered via `$vcs`
+
+[git_state]
+disabled = true # Workaround: rendered via `$vcs`
+
+[git_metrics]
+disabled = true # Workaround: rendered via `$vcs`
+
+[git_status]
+disabled = true # Workaround: rendered via `$vcs`
 
 [line_break]
 disabled = true
