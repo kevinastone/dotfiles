@@ -1,11 +1,47 @@
 #!/usr/bin/env nu
 
 # Unnest single video files from subdirectories to the parent directory.
-def main [
-    target: string = "."        # Target directory to search in (defaults to '.')
-    ...ignores: string          # Directory patterns or paths to ignore
-    --dry-run (-n)              # Preview changes without moving or deleting
-] {
+def --wrapped main [...args: string] {
+    mut target = "."
+    mut ignores: list<string> = []
+    mut dry_run = false
+    mut idx = 0
+
+    while $idx < ($args | length) {
+        let arg = $args | get $idx
+        match $arg {
+            "-h" | "--help" => {
+                print "Usage: unnest-video-file [target] [-i|--ignore <pattern>]... [-n|--dry-run]"
+                return
+            }
+            "-n" | "--dry-run" => {
+                $dry_run = true
+            }
+            "-i" | "--ignore" => {
+                $idx += 1
+                if $idx >= ($args | length) {
+                    error make --unspanned {msg: $"($arg) requires a value"}
+                }
+                $ignores = ($ignores | append ($args | get $idx))
+            }
+            $a if ($a | str starts-with "--ignore=") => {
+                $ignores = ($ignores | append ($a | str replace --regex '^--ignore=' ''))
+            }
+            $a if ($a | str starts-with "-") => {
+                error make --unspanned {msg: $"Unknown option: ($a)"}
+            }
+            _ => {
+                $target = $arg
+            }
+        }
+        $idx += 1
+    }
+
+    unnest $target $ignores --dry-run=$dry_run
+}
+
+def unnest [target: string, ignores: list<string>, --dry-run] {
+
     # 1. Glob and filter video files
     let video_files = (
         glob --no-dir $"($target)/*/*.{mp4,mkv,avi,mov,wmv,flv,webm,m4v}"

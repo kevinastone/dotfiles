@@ -32,19 +32,9 @@ in
     (writeNuBin {
       script = ./prefix-rename.nu;
     })
-    (writeShellApplication {
-      name = "unnest-video-file";
-      runtimeInputs = [
-        zx
-        (writeNuBin {
-          name = "unnest-video-file-nu";
-          script = ./unnest-video-file.nu;
-          runtimeInputs = [ gum ];
-        })
-      ];
-      text = ''
-        exec zx ${./unnest-video-file.mts} "$@"
-      '';
+    (writeNuBin {
+      script = ./unnest-video-file.nu;
+      runtimeInputs = [ gum ];
     })
     (writeShellApplication {
       name = "spherical-sbs-metadata.sh";
