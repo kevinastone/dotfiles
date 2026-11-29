@@ -14,17 +14,9 @@ let
     );
 in
 {
-  home.packages =
-    with pkgs;
-    [
-      (mkShellApplication {
-        script = ./clear-tmux-idle-shells.sh;
-        runtimeInputs = [ tmux ];
-      })
-    ]
-    ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-      (mkShellApplication {
-        script = ./fix-calendar.sh;
-      })
-    ];
+  home.packages = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    (mkShellApplication {
+      script = ./fix-calendar.sh;
+    })
+  ];
 }
