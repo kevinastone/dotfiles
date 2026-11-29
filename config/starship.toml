@@ -5,8 +5,8 @@ add_newline = false
 #
 # To unwind for Starship v2 (once `$vcs` replaces individual VCS modules in `$all`):
 #   1. Delete the `format` line below.
-#   2. Remove `disabled = true` from `[git_branch]` and delete the `[git_commit]`,
-#      `[git_state]`, `[git_metrics]`, and `[git_status]` blocks below.
+#   2. Delete the `[git_branch]`, `[git_commit]`, `[git_state]`, `[git_metrics]`,
+#      and `[git_status]` blocks below.
 #   3. Keep `[vcs]` only if v2 still orders `"git"` ahead of `"jj"` for colocated repos.
 format = "$username$hostname$localip$shlvl$singularity$kubernetes$directory$vcsh$vcs$all"
 
@@ -15,14 +15,12 @@ format = "$username$hostname$localip$shlvl$singularity$kubernetes$directory$vcsh
 order = ["jj", "git", "hg", "pijul", "fossil"]
 
 [jj_bookmark]
-symbol = "🌱 "
+symbol = " "
 
-[battery]
-discharging_symbol = "🪫"
-empty_symbol = "🪫"
+[jj_status]
+description_empty = ""
 
 [git_branch]
-symbol = "🌱 "
 disabled = true # Workaround: rendered via `$vcs`; prevents duplicate output from `$all`
 
 [git_commit]
