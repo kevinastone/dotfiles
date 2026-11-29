@@ -21,10 +21,6 @@ in
         script = ./clear-tmux-idle-shells.sh;
         runtimeInputs = [ tmux ];
       })
-      (mkShellApplication {
-        script = ./spherical-sbs-metadata.sh;
-        runtimeInputs = [ exiftool ];
-      })
     ]
     ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
       (mkShellApplication {

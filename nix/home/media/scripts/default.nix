@@ -46,5 +46,10 @@ in
         exec zx ${./unnest-video-file.mts} "$@"
       '';
     })
+    (writeShellApplication {
+      name = "spherical-sbs-metadata.sh";
+      runtimeInputs = [ exiftool ];
+      text = builtins.readFile ./spherical-sbs-metadata.sh;
+    })
   ];
 }
