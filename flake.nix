@@ -173,7 +173,6 @@
           ./nix/home/homebrew/tailscale.nix
           ./nix/home/icloud.nix
           ./nix/home/media
-          ./nix/home/scripts
           ./nix/home/spotify.nix
           ./nix/home/sublime
           ./nix/home/x
