@@ -1,11 +1,5 @@
 { pkgs, ... }:
 {
-  imports = [
-    # keep-sorted start
-    ./k8s
-    # keep-sorted end
-  ];
-
   home.packages = with pkgs; [
     arping
     siege
