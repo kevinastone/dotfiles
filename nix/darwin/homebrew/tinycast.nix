@@ -4,6 +4,9 @@
   system.defaults.CustomUserPreferences = {
     "com.abueammar.tinycast" = {
       compactMode = true;
+      appleShortcutsEnabled = true;
+      extensionsEnabled = true;
+
       "hotkey.togglePalette" = builtins.toJSON {
         combo._0 = {
           carbonModifiers = 4096; # Ctrl
