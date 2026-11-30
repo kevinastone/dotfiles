@@ -150,6 +150,7 @@
           ./nix/darwin/homebrew/dev
           ./nix/darwin/homebrew/graphics.nix
           ./nix/darwin/homebrew/media
+          ./nix/darwin/homebrew/tinycast.nix
           {
             # Custom homebrew casks for this machine
             homebrew.casks = [
@@ -167,7 +168,7 @@
           ./nix/home/dev
           ./nix/home/discord.nix
           ./nix/home/ghostty
-          ./nix/home/homebrew/alfred.nix
+          # ./nix/home/homebrew/alfred.nix
           ./nix/home/homebrew/hammerspoon.nix
           ./nix/home/homebrew/kap.nix
           ./nix/home/homebrew/tailscale.nix
