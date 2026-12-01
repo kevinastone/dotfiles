@@ -6,8 +6,8 @@
     nixd
   ];
 
-  programs.neovim.lspServers = [
-    "nil_ls"
-    "nixd"
-  ];
+  programs.nixvim.plugins.lsp.servers = {
+    nil_ls.enable = true;
+    nixd.enable = true;
+  };
 }

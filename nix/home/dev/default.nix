@@ -7,9 +7,11 @@
     ./docker.nix
     ./fonts.nix
     ./javascript
+    ./just.nix
     ./mise.nix
     ./neovim.nix
     ./nix.nix
+    ./nushell.nix
     ./python
     # keep-sorted end
   ];
@@ -18,8 +20,6 @@
     # keep-sorted start
     cyberduck
     duckdb
-    just
-    nushell
     # keep-sorted end
   ];
 }
