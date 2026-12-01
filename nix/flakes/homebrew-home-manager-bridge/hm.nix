@@ -9,47 +9,71 @@ let
     mkOption
     types
     ;
+
+  entryType = types.either types.str (
+    types.submodule {
+      freeformType = types.attrsOf types.anything;
+      options.name = mkOption {
+        type = types.str;
+        description = "Name of the Homebrew entry.";
+      };
+    }
+  );
 in
 {
   options.homebrew.brews = mkOption {
-    type = with types; listOf str;
+    type = types.listOf entryType;
     default = [ ];
     example = literalExpression ''
       [
         "mas"
+        {
+          name = "postgresql@16";
+          restart_service = "changed";
+        }
       ]
     '';
     description = ''
-      List of formulae to have homebrew install on behalf of home-manager.
+      List of formulae (strings or nix-darwin brew attribute sets) to have
+      homebrew install on behalf of home-manager.
     '';
   };
 
   options.homebrew.casks = mkOption {
-    type = with types; listOf str;
+    type = types.listOf entryType;
     default = [ ];
     example = literalExpression ''
       [
         "alfred"
         "hammerspoon"
         "keepingyouawake"
-        "spotify"
+        {
+          name = "spotify";
+          greedy = true;
+        }
       ]
     '';
     description = ''
-      List of casks to have homebrew install on behalf of home-manager.
+      List of casks (strings or nix-darwin cask attribute sets) to have
+      homebrew install on behalf of home-manager.
     '';
   };
 
   options.homebrew.taps = mkOption {
-    type = with types; listOf str;
+    type = types.listOf entryType;
     default = [ ];
     example = literalExpression ''
       [
         "homebrew/services"
+        {
+          name = "user/tap-repo";
+          trusted = true;
+        }
       ]
     '';
     description = ''
-      List of taps to have homebrew enable on behalf of home-manager.
+      List of taps (strings or nix-darwin tap attribute sets) to have
+      homebrew enable on behalf of home-manager.
     '';
   };
 

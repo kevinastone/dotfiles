@@ -7,9 +7,7 @@ let
   collectList =
     attr:
     lib.flatten (
-      lib.mapAttrsToList (
-        _user: userConfig: userConfig.homebrew.${attr} or [ ]
-      ) config.home-manager.users
+      lib.mapAttrsToList (_user: userConfig: userConfig.homebrew.${attr} or [ ]) config.home-manager.users
     );
   brews = collectList "brews";
   casks = collectList "casks";
