@@ -11,6 +11,19 @@ let
     ;
 in
 {
+  options.homebrew.brews = mkOption {
+    type = with types; listOf str;
+    default = [ ];
+    example = literalExpression ''
+      [
+        "mas"
+      ]
+    '';
+    description = ''
+      List of formulae to have homebrew install on behalf of home-manager.
+    '';
+  };
+
   options.homebrew.casks = mkOption {
     type = with types; listOf str;
     default = [ ];
@@ -24,6 +37,19 @@ in
     '';
     description = ''
       List of casks to have homebrew install on behalf of home-manager.
+    '';
+  };
+
+  options.homebrew.taps = mkOption {
+    type = with types; listOf str;
+    default = [ ];
+    example = literalExpression ''
+      [
+        "homebrew/services"
+      ]
+    '';
+    description = ''
+      List of taps to have homebrew enable on behalf of home-manager.
     '';
   };
 
