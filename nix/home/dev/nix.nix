@@ -5,4 +5,9 @@
     nil
     nixd
   ];
+
+  programs.neovim.lspServers = [
+    "nil_ls"
+    "nixd"
+  ];
 }
