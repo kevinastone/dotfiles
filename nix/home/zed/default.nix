@@ -1,7 +1,7 @@
 {
   imports = [
     ./keymap.nix
-    ./languages
+    ./languages.nix
     ./settings.nix
   ];
   programs.zed-editor = {

@@ -12,4 +12,8 @@
     dockerls.enable = true;
     docker_compose_language_service.enable = true;
   };
+
+  programs.zed-editor.extensions = [
+    "dockerfile"
+  ];
 }

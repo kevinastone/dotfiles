@@ -5,4 +5,8 @@
   ];
 
   programs.nixvim.plugins.lsp.servers.nushell.enable = true;
+
+  programs.zed-editor.extensions = [
+    "nu"
+  ];
 }

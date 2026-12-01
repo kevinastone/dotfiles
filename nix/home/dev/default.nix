@@ -10,7 +10,7 @@
     ./just.nix
     ./mise.nix
     ./neovim.nix
-    ./nix.nix
+    ./nix
     ./nushell.nix
     ./python
     # keep-sorted end
