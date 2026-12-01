@@ -5,14 +5,10 @@
       python3
     ];
 
-    extensions = [
-      "ruff"
-    ];
-
     userSettings = {
       languages.Python = {
         language_servers = [
-          "pyright"
+          "ty"
           "ruff"
         ];
         format_on_save = "on";
