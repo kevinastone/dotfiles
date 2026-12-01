@@ -157,9 +157,7 @@
           ./nix/darwin/system
           ./nix/darwin/shell/fish.nix
           ./nix/darwin/homebrew
-          ./nix/darwin/homebrew/dev
           ./nix/darwin/homebrew/graphics.nix
-          ./nix/darwin/homebrew/media
           {
             # Custom homebrew casks for this machine
             homebrew.casks = [
@@ -180,6 +178,7 @@
           ./nix/home/homebrew/alfred.nix
           ./nix/home/homebrew/hammerspoon.nix
           ./nix/home/homebrew/kap.nix
+          ./nix/home/homebrew/kya.nix
           ./nix/home/homebrew/tailscale.nix
           ./nix/home/icloud.nix
           ./nix/home/media

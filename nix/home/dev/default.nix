@@ -1,4 +1,8 @@
-{ pkgs, ... }:
+{
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     # keep-sorted start
@@ -20,6 +24,13 @@
     # keep-sorted start
     cyberduck
     duckdb
+    # keep-sorted end
+  ];
+
+  homebrew.casks = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+    # keep-sorted start
+    "balenaetcher"
+    "raspberry-pi-imager"
     # keep-sorted end
   ];
 }

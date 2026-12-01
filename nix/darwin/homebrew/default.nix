@@ -25,7 +25,6 @@ in
         autoMigrate = true;
       };
     }
-    ./kya.nix
   ];
 
   homebrew = {
