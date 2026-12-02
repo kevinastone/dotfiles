@@ -1,6 +1,7 @@
 alfred/.*
 Brewfile
-Readme.markdown
+.*\.markdown
+.*\.md
 macos.sh
 macos.d/.*
 .*\.lock
