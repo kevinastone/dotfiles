@@ -173,7 +173,6 @@
           ./nix/home/catppuccin.nix
           ./nix/home/chrome
           ./nix/home/dev
-          ./nix/home/discord.nix
           ./nix/home/ghostty
           ./nix/home/homebrew/alfred.nix
           ./nix/home/homebrew/hammerspoon.nix
