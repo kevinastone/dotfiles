@@ -1,10 +1,24 @@
-{ pkgs, ... }:
+{ nixpkgs, pkgs, ... }:
 {
   imports = [
     ./overlays
   ];
 
-  nix.settings.experimental-features = "nix-command flakes";
+  # Pin flake registry and NIX_PATH to nixpkgs input to prevent redundant downloads
+  nix.registry.nixpkgs.flake = nixpkgs;
+  nix.nixPath = [ "nixpkgs=${nixpkgs}" ];
+
+  nix.settings = {
+    experimental-features = "nix-command flakes";
+    extra-substituters = [
+      "https://nix-community.cachix.org"
+      "https://catppuccin.cachix.org"
+    ];
+    extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "catppuccin.cachix.org-1:noG/4HkbhJb+lUAdKrph6LaozJvAeEEZj4N732IysmU="
+    ];
+  };
 
   nixpkgs.config = {
     allowUnfree = true;
@@ -12,11 +26,6 @@
 
   nix.gc = {
     automatic = true;
-    interval = {
-      Weekday = 0;
-      Hour = 0;
-      Minute = 0;
-    };
     options = "--delete-older-than 30d";
   };
 
