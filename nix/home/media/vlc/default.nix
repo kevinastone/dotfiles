@@ -19,4 +19,11 @@ in
     "wmv"
     # keep-sorted end
   ] (_: "org.videolan.vlc");
+
+  targets.darwin.defaults = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    "org.videolan.vlc" = {
+      SUEnableAutomaticChecks = false;
+      NSRecentDocumentsLimit = 0;
+    };
+  };
 }
