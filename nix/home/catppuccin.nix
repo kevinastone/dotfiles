@@ -8,9 +8,8 @@
     catppuccin.homeModules.catppuccin
   ];
 
-  catppuccin = rec {
+  catppuccin = {
     enable = true;
-    autoEnable = enable;
     flavor = "mocha";
   };
 
