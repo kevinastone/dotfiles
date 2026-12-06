@@ -10,6 +10,7 @@
     ./colima.nix
     ./docker.nix
     ./fonts.nix
+    ./github.nix
     ./javascript
     ./just.nix
     ./mise.nix

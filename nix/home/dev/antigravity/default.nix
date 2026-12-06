@@ -1,9 +1,12 @@
 { ... }:
 {
   imports = [
-    # ./git-hook.nix
     ./antigravity-hub.nix
+    ./permissions
   ];
 
-  programs.antigravity-cli.enable = true;
+  programs.antigravity-cli = {
+    enable = true;
+    mutableSettings = true;
+  };
 }
