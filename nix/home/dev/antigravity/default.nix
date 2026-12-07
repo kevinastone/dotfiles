@@ -2,7 +2,7 @@
 {
   imports = [
     ./antigravity-hub.nix
-    ./permissions
+    ./config
   ];
 
   programs.antigravity-cli = {
