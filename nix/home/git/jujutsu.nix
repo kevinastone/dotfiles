@@ -33,6 +33,10 @@
         "bookmark"
         "advance"
       ];
+      drop = [
+        "abandon"
+        "--retain-bookmarks"
+      ];
       history = [
         "log"
         "-r"
