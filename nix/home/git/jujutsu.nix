@@ -37,6 +37,10 @@
         "abandon"
         "--retain-bookmarks"
       ];
+      fixup = [
+        "squash"
+        "--use-destination-message"
+      ];
       history = [
         "log"
         "-r"
