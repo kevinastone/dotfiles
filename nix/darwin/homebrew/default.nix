@@ -1,16 +1,11 @@
 {
+  config,
   nix-homebrew,
   username,
   homebrew-core,
   homebrew-cask,
   ...
 }:
-let
-  taps = {
-    "homebrew/homebrew-core" = homebrew-core;
-    "homebrew/homebrew-cask" = homebrew-cask;
-  };
-in
 {
   imports = [
     nix-homebrew.darwinModules.nix-homebrew
@@ -20,7 +15,10 @@ in
         enable = true;
         # User owning the Homebrew prefix
         user = username;
-        inherit taps;
+        taps = {
+          "homebrew/homebrew-core" = homebrew-core;
+          "homebrew/homebrew-cask" = homebrew-cask;
+        };
         mutableTaps = false;
         autoMigrate = true;
       };
@@ -34,7 +32,10 @@ in
       cleanup = "zap";
       upgrade = true;
     };
-    taps = builtins.attrNames taps;
+    taps = map (name: {
+      inherit name;
+      trusted = true;
+    }) (builtins.attrNames config.nix-homebrew.taps);
     brews = [ "mas" ];
 
     masApps = {
