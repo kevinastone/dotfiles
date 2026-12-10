@@ -1,13 +1,11 @@
 {
   self,
-  lib,
-  pkgs,
   ...
 }:
 {
   homebrew.casks = [ "hammerspoon" ];
 
-  home.file.".hammerspoon" = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.file.".hammerspoon" = {
     source = self + "/hammerspoon";
     recursive = true;
   };

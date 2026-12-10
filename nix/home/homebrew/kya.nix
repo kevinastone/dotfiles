@@ -1,14 +1,9 @@
 {
-  lib,
-  pkgs,
-  ...
-}:
-{
   homebrew.casks = [
     "keepingyouawake"
   ];
 
-  targets.darwin.defaults = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  targets.darwin.defaults = {
     "info.marcel-dierkes.KeepingYouAwake" = {
       "info.marcel-dierkes.KeepingYouAwake.ActivateOnLaunch" = true;
     };

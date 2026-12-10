@@ -72,7 +72,7 @@ in
 {
   homebrew.casks = [ "alfred" ];
 
-  targets.darwin.defaults = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  targets.darwin.defaults = {
     "com.runningwithcrayons.Alfred" = {
       skipOnboardingV5 = true;
       skipOnboardingV6 = true;
@@ -87,7 +87,7 @@ in
     };
   };
 
-  home.activation = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  home.activation = {
     alfredPreferencesActivation = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
       merge_plist() {
         local target_plist="$1"
