@@ -170,9 +170,11 @@
             };
             # Custom homebrew casks for this machine
             homebrew.casks = [
+              # keep-sorted start
               "autodesk-fusion"
               "dbdelve"
               "hyperbackupexplorer"
+              # keep-sorted end
             ];
           }
         ];
@@ -185,8 +187,8 @@
           ./nix/home/dev
           ./nix/home/ghostty
           ./nix/home/homebrew/alfred.nix
+          ./nix/home/homebrew/cap.nix
           ./nix/home/homebrew/hammerspoon.nix
-          ./nix/home/homebrew/kap.nix
           ./nix/home/homebrew/kya.nix
           ./nix/home/homebrew/tailscale.nix
           ./nix/home/icloud.nix
