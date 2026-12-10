@@ -1,11 +1,10 @@
 {
   config,
-  lib,
   pkgs,
   ...
 }:
 {
-  services.colima = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  services.colima = {
     enable = true;
     dockerPackage = pkgs.docker-client;
     profiles.default = {
@@ -22,7 +21,7 @@
     };
   };
 
-  programs.ssh.includes = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+  programs.ssh.includes = [
     "~/${config.services.colima.colimaHomeDir}/ssh_config"
   ];
 }

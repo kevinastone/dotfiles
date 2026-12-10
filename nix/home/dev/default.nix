@@ -1,13 +1,13 @@
 {
   lib,
   pkgs,
+  hostPlatform,
   ...
 }:
 {
   imports = [
     # keep-sorted start
     ./antigravity
-    ./colima.nix
     ./docker.nix
     ./fonts.nix
     ./github.nix
@@ -19,19 +19,15 @@
     ./nushell.nix
     ./python
     # keep-sorted end
+  ]
+  ++ lib.optionals hostPlatform.isDarwin [
+    ./darwin
   ];
 
   home.packages = with pkgs; [
     # keep-sorted start
     cyberduck
     duckdb
-    # keep-sorted end
-  ];
-
-  homebrew.casks = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-    # keep-sorted start
-    "balenaetcher"
-    "raspberry-pi-imager"
     # keep-sorted end
   ];
 }
