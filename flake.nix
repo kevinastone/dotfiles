@@ -83,6 +83,7 @@
         }@args:
         let
           inherit (nixpkgs) lib;
+          hostPlatform = lib.systems.elaborate system;
           darwinSystem =
             nix-darwin.lib.darwinSystem {
               specialArgs = {
@@ -92,6 +93,7 @@
                 inherit homebrew-core;
                 inherit homebrew-cask;
                 inherit nixpkgs;
+                inherit hostPlatform;
               };
               modules =
                 modules
@@ -127,6 +129,7 @@
                       inherit self;
                       inherit catppuccin;
                       inherit onepassword-shell-plugins;
+                      inherit hostPlatform;
                     };
                     home-manager.users.${username} = {
                       imports = [
