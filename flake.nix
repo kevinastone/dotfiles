@@ -31,6 +31,10 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
+    homebrew-dbdelve = {
+      url = "github:ShayanAbbas1/homebrew-dbdelve";
+      flake = false;
+    };
     onepassword-shell-plugins.url = "github:1Password/shell-plugins";
     onepassword-shell-plugins.inputs.nixpkgs.follows = "nixpkgs";
     catppuccin.url = "github:catppuccin/nix";
@@ -49,6 +53,7 @@
       nix-homebrew,
       homebrew-core,
       homebrew-cask,
+      homebrew-dbdelve,
       onepassword-shell-plugins,
       catppuccin,
       home-manager,
@@ -159,9 +164,14 @@
           ./nix/darwin/homebrew
           ./nix/darwin/homebrew/graphics.nix
           {
+            nix-homebrew.taps = {
+              # Needed for dbdelve
+              "shayanabbas1/homebrew-dbdelve" = homebrew-dbdelve;
+            };
             # Custom homebrew casks for this machine
             homebrew.casks = [
               "autodesk-fusion"
+              "dbdelve"
               "hyperbackupexplorer"
             ];
           }

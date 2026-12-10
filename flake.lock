@@ -119,6 +119,22 @@
         "type": "github"
       }
     },
+    "homebrew-dbdelve": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796743424,
+        "narHash": "sha256-oyPnTRpgfj0tUlIBzcyPHLSrUNKciylNsfiLSOqXOlA=",
+        "owner": "ShayanAbbas1",
+        "repo": "homebrew-dbdelve",
+        "rev": "9586a039b5daa687f03546384521bbc8566c5dda",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ShayanAbbas1",
+        "repo": "homebrew-dbdelve",
+        "type": "github"
+      }
+    },
     "homebrew-home-manager-bridge": {
       "locked": {
         "path": "nix/flakes/homebrew-home-manager-bridge",
@@ -268,6 +284,7 @@
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
+        "homebrew-dbdelve": "homebrew-dbdelve",
         "homebrew-home-manager-bridge": "homebrew-home-manager-bridge",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
