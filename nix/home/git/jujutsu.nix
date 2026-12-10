@@ -50,7 +50,10 @@
       ];
       hist = [ "history" ];
     };
-    ui.default-command = "log";
+    ui = {
+      default-command = "log";
+      diff-editor = "vimdiff";
+    };
   };
 
   programs.jjui.enable = true;
