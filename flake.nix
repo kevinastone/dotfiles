@@ -193,11 +193,11 @@
           ./nix/home/homebrew/cap.nix
           ./nix/home/homebrew/hammerspoon.nix
           ./nix/home/homebrew/kya.nix
-          ./nix/home/homebrew/tailscale.nix
           ./nix/home/icloud.nix
           ./nix/home/media
           ./nix/home/spotify.nix
           ./nix/home/sublime
+          ./nix/home/tailscale
           ./nix/home/x
           ./nix/home/xfce4
           ./nix/home/zed
