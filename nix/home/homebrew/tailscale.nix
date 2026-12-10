@@ -1,7 +1,9 @@
 { pkgs, lib, ... }: {
-  homebrew.casks = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "tailscale-app" ];
+  config = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+    homebrew.casks = [ "tailscale-app" ];
 
-  home.shellAliases = lib.optionalAttrs pkgs.stdenv.hostPlatform.isDarwin {
-    tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+    home.shellAliases = {
+      tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
+    };
   };
 }
