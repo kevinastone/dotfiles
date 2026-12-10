@@ -1,27 +1,23 @@
 {
   lib,
   pkgs,
+  hostPlatform,
   ...
 }:
 {
   imports = [
     ./ffmpeg.nix
     ./scripts
-    ./transmission.nix
     ./vlc
     ./yt-dlp
+  ]
+  ++ lib.optionals hostPlatform.isDarwin [
+    ./darwin
   ];
 
   home.packages = with pkgs; [
     # keep-sorted start
     rename
-    # keep-sorted end
-  ];
-
-  homebrew.casks = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
-    # keep-sorted start
-    "handbrake-app"
-    "quicklook-video"
     # keep-sorted end
   ];
 }

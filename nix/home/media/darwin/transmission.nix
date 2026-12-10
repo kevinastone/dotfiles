@@ -1,14 +1,9 @@
 {
-  lib,
-  pkgs,
-  ...
-}:
-{
-  homebrew.casks = lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+  homebrew.casks = [
     "transmission"
   ];
 
-  targets.darwin.defaults = lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {
+  targets.darwin.defaults = {
     "org.m0k.transmission" = {
       # Don’t prompt for confirmation before downloading
       DownloadAsk = false;
