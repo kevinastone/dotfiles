@@ -16,6 +16,7 @@
       "command(jj show)"
       "command(jj restore)"
       "command(jj split)"
+      "command(jj resolve)"
       "command(jj config get)"
       "command(jj config list)"
       "command(jj op log)"
