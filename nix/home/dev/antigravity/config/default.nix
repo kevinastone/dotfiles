@@ -3,7 +3,7 @@ _: {
     # keep-sorted start
     ./git.nix
     ./jujitsu.nix
-    ./k8s.nix
+    ./k8s
     ./nix.nix
     ./pnpm.nix
     ./rust.nix
