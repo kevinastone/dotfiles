@@ -74,11 +74,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797038586,
-        "narHash": "sha256-BAeblF1vhRSieACIPO/f7nRQf3Sg+SjUnzUfTohkbkg=",
+        "lastModified": 1797319809,
+        "narHash": "sha256-T/W6s4fheYYbXMl5tEBDze285vLfC+EenwV7xyW8bRU=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "0b24159c6be524bdfa9f757e679c3d3f35cae85e",
+        "rev": "e2161c597c8ffcb518c28dd47bbd16db28a7cc9c",
         "type": "github"
       },
       "original": {
@@ -90,11 +90,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1797118328,
-        "narHash": "sha256-tEtqBkVooWo3FnCz/2SleiEL2PM80MFVwd2DO7MUGXk=",
+        "lastModified": 1797350705,
+        "narHash": "sha256-IGzMLg55f7a0axMG1z/9kq01xn/dRklmtR5hTRLhOkw=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "0c6d22d139a7d79f3e67cda26427805f0cda527a",
+        "rev": "b715b7261ecd9e64b5ec87d030e60d9e681d86f9",
         "type": "github"
       },
       "original": {
@@ -106,11 +106,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1797118161,
-        "narHash": "sha256-zhDjjU6G8PcqNMS+jHNyXMmSTNMFg74TOa/K6IJMwlA=",
+        "lastModified": 1797355467,
+        "narHash": "sha256-+hUtT4K1DYPuV8FtGXXNyQxZUo+P728fPcgVNeNFAZ4=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "4c00b0b3c89a5d613518926648d57792fa9b24c4",
+        "rev": "b507be56b816f95de3302621f3f7cdd5179f537a",
         "type": "github"
       },
       "original": {
@@ -122,11 +122,11 @@
     "homebrew-dbdelve": {
       "flake": false,
       "locked": {
-        "lastModified": 1797102461,
-        "narHash": "sha256-URC/RhlGwbOtYvjs7nZ1v7dHPZ1zI3fF5obvGerfIRs=",
+        "lastModified": 1797338189,
+        "narHash": "sha256-JqWphA3q19rBngzz1PrVIOoCyV0rwiFTCfUESL8I+VE=",
         "owner": "ShayanAbbas1",
         "repo": "homebrew-dbdelve",
-        "rev": "47afe3539bb08d8680f0f7ef4e2cfd60c4cd85ac",
+        "rev": "2d6003fee1059836d0dbf0b3a254a4bbf3a4055b",
         "type": "github"
       },
       "original": {
@@ -153,11 +153,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797049287,
-        "narHash": "sha256-/yr7V0tJzNGnTlTKwgC9R4iTCGrxPJGntqD9C9vg/Qw=",
+        "lastModified": 1797294600,
+        "narHash": "sha256-7KdsVYT/7OLM3q+UHeRBkc1SDps+5JZVy4s41kUjAI4=",
         "owner": "nix-darwin",
         "repo": "nix-darwin",
-        "rev": "7204741c725648d4b954553c856139a7569a379f",
+        "rev": "ae70586711ad0be3f5a17b542809c9bc190f207a",
         "type": "github"
       },
       "original": {
@@ -192,11 +192,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796554698,
-        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
+        "lastModified": 1797180189,
+        "narHash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
+        "rev": "994c41041a6b4f1e58d01fe07f69a881553678e7",
         "type": "github"
       },
       "original": {
@@ -220,11 +220,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797024251,
-        "narHash": "sha256-9VCZAHS3oQT7vzDKhjNkBHUmtvBx/83xRaDsR0+qYyc=",
+        "lastModified": 1797227151,
+        "narHash": "sha256-ngcVGdmNiR216ZvosPOuNyeOrzyBwdx9WIrsmA9M+b8=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "5845f98838c97f955775009bea141c8e442b692c",
+        "rev": "72a34294124e3cd4456561593ca31c92dfe2faa2",
         "type": "github"
       },
       "original": {
@@ -264,11 +264,11 @@
         "systems": "systems_2"
       },
       "locked": {
-        "lastModified": 1797117578,
-        "narHash": "sha256-c/lBbnnNgfR2qiF0cT1TDhv1gr50Js7AOclkUZJpFrw=",
+        "lastModified": 1797184021,
+        "narHash": "sha256-VNzKQ4R2y9W7B8pM045rKjwQ3kspWwk3F2ORMGuGhLk=",
         "owner": "1Password",
         "repo": "shell-plugins",
-        "rev": "7eb33455c2f050f9cca84b3df136067db6475d21",
+        "rev": "877202a9e020a2e7b3f426c88e0a0fd94f06e895",
         "type": "github"
       },
       "original": {
