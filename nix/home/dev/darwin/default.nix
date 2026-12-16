@@ -5,7 +5,7 @@
 
   homebrew.casks = [
     # keep-sorted start
-    "balenaetcher"
+    "etcher"
     "raspberry-pi-imager"
     # keep-sorted end
   ];
