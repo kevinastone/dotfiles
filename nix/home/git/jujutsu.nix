@@ -1,3 +1,4 @@
+{ lib, ... }:
 {
   programs.jujutsu.enable = true;
   programs.jujutsu.settings = {
@@ -52,7 +53,7 @@
     };
     ui = {
       default-command = "log";
-      diff-editor = "vimdiff";
+      diff-editor = lib.mkDefault ":builtin";
     };
   };
 

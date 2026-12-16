@@ -1,5 +1,9 @@
+{ config, lib, ... }:
 {
   programs.nixvim = {
+    plugins.hunk.enable = true;
+    plugins.web-devicons.enable = true;
+
     plugins.treesitter = {
       enable = true;
       settings.highlight.enable = true;
@@ -19,4 +23,17 @@
       };
     };
   };
+
+  programs.jujutsu.settings =
+    lib.mkIf (config.programs.nixvim.enable && config.programs.jujutsu.enable)
+      {
+        ui.diff-editor = "hunk";
+        merge-tools.hunk = {
+          program = "nvim";
+          edit-args = [
+            "-c"
+            "HunkDiffEditor $left $right $output"
+          ];
+        };
+      };
 }
