@@ -57,4 +57,40 @@ in
           ../darwin
         ];
     };
+
+  mkNixosSystem =
+    {
+      system,
+      hostName,
+      aspects ? [ ],
+      users ? { },
+      modules ? [ ],
+    }:
+    let
+      hostPlatform = lib.systems.elaborate system;
+      allOsAspects = aspects ++ lib.flatten (lib.attrValues users);
+    in
+    inputs.nixpkgs.lib.nixosSystem {
+      specialArgs = {
+        inherit (inputs) nixpkgs;
+      };
+      modules =
+        resolveClass "nixos" allOsAspects
+        ++ modules
+        ++ [
+          (
+            {
+              nixpkgs.hostPlatform = system;
+              networking.hostName = hostName;
+              users.users = lib.mapAttrs (_user: _userAspects: {
+                isNormalUser = true;
+                extraGroups = [ "wheel" ];
+              }) users;
+            }
+            // mkHomeManager { inherit hostPlatform users; }
+          )
+          ../default.nix
+          ../nixos
+        ];
+    };
 }

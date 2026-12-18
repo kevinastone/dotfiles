@@ -1,0 +1,36 @@
+# Disposable ARM64 Debian 13 VM (QEMU + UEFI) for testing nixos-anywhere + disko + sops.
+# Usage:
+#   limactl start --name=vm-test nix/hosts/vm-test/lima.yaml
+#   nix-provision vm-test root@127.0.0.1 --ssh-port 60022 --post-kexec-ssh-port 60022 --ssh-option IdentityFile="$LIMA_HOME/_config/user"
+#   ssh -p 60022 kstone@127.0.0.1
+#   limactl delete -f vm-test
+
+vmType: qemu
+arch: aarch64
+
+cpus: 4
+memory: 4GiB
+disk: 30GiB
+
+images:
+  - location: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2
+    arch: aarch64
+
+ssh:
+  localPort: 60022
+
+mounts: []
+
+containerd:
+  system: false
+  user: false
+
+# Authorize Lima's SSH key for root so nixos-anywhere can connect as root@127.0.0.1
+provision:
+  - mode: system
+    script: |
+      #!/bin/bash
+      set -euo pipefail
+      install -d -m 700 /root/.ssh
+      cat /home/*/.ssh/authorized_keys > /root/.ssh/authorized_keys
+      chmod 600 /root/.ssh/authorized_keys

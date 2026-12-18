@@ -18,6 +18,10 @@
       flake-file.url = "github:denful/flake-file";
       import-tree.url = "github:denful/import-tree";
       systems.url = "github:nix-systems/default";
+      disko = {
+        url = "github:nix-community/disko";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
       nix-darwin = {
         url = "github:nix-darwin/nix-darwin/master";
         inputs.nixpkgs.follows = "nixpkgs";
