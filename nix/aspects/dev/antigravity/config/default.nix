@@ -1,26 +1,28 @@
 {
   flake.aspects.dev.homeManager = {
     programs.antigravity-cli.permissions.allow = [
+      # keep-sorted start
       "command(cat)"
+      "command(cue)"
+      "command(date)"
       "command(echo)"
-      "command(head)"
-      "command(tail)"
-      "command(ls)"
+      "command(file)"
       "command(find)"
       "command(grep)"
-      "command(which)"
-      "command(file)"
+      "command(head)"
       "command(jq)"
-      "command(ps)"
-      "command(uname)"
-      "command(cue)"
+      "command(ls)"
       "command(mkdir)"
-      "command(wc)"
-      "command(date)"
-      "command(sort)"
-      "command(tr)"
-      "command(sed)"
+      "command(ps)"
       "command(rg)"
+      "command(sed)"
+      "command(sort)"
+      "command(tail)"
+      "command(tr)"
+      "command(uname)"
+      "command(wc)"
+      "command(which)"
+      # keep-sorted end
     ];
   };
 }
