@@ -35,18 +35,55 @@
         "type": "github"
       }
     },
-    "file-associations": {
+    "flake-aspects": {
       "locked": {
-        "path": "nix/flakes/file-associations",
-        "type": "path"
+        "lastModified": 1788209328,
+        "narHash": "sha256-LTU8Ea+VbDtPtOFOAufZHe+cW1ISdEt96Au0+cIUZ4Y=",
+        "owner": "denful",
+        "repo": "flake-aspects",
+        "rev": "e5bbf7be955e8289d545c783673808b18d48c780",
+        "type": "github"
       },
       "original": {
-        "path": "nix/flakes/file-associations",
-        "type": "path"
+        "owner": "denful",
+        "repo": "flake-aspects",
+        "type": "github"
+      }
+    },
+    "flake-file": {
+      "locked": {
+        "lastModified": 1796241694,
+        "narHash": "sha256-AShOpvtpN9K0AfevWIlV6yjnL6Nb2tUsp4gjPVqs6t8=",
+        "owner": "denful",
+        "repo": "flake-file",
+        "rev": "14e9d8273253aaa23477b3b2ac039db6922f307a",
+        "type": "github"
       },
-      "parent": []
+      "original": {
+        "owner": "denful",
+        "repo": "flake-file",
+        "type": "github"
+      }
     },
     "flake-parts": {
+      "inputs": {
+        "nixpkgs-lib": "nixpkgs-lib"
+      },
+      "locked": {
+        "lastModified": 1796169493,
+        "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "hercules-ci",
+        "repo": "flake-parts",
+        "type": "github"
+      }
+    },
+    "flake-parts_2": {
       "inputs": {
         "nixpkgs-lib": [
           "nixvim",
@@ -122,11 +159,11 @@
     "homebrew-dbdelve": {
       "flake": false,
       "locked": {
-        "lastModified": 1797380141,
-        "narHash": "sha256-WKnlfNbCQvi+dk4uKo0oPtvcBEmE/Pb3RSXxOVMkDms=",
+        "lastModified": 1797504236,
+        "narHash": "sha256-bp1Z2sA7/9xjsosPhCU2ZJq7mqJHC+F0fKeJY2h9f0s=",
         "owner": "ShayanAbbas1",
         "repo": "homebrew-dbdelve",
-        "rev": "0e48c1d8b6b9dae7e6230c03742eddcbe4c308af",
+        "rev": "8800281557374705b4794011ad945f95b5332997",
         "type": "github"
       },
       "original": {
@@ -135,16 +172,20 @@
         "type": "github"
       }
     },
-    "homebrew-home-manager-bridge": {
+    "import-tree": {
       "locked": {
-        "path": "nix/flakes/homebrew-home-manager-bridge",
-        "type": "path"
+        "lastModified": 1788467110,
+        "narHash": "sha256-ljEMTXP/rH0tOvDzc9gzwww6KcHRPRnEHzd9lK48V7s=",
+        "owner": "denful",
+        "repo": "import-tree",
+        "rev": "eb1b52eaecc57f7c136d07ae8a93e724dfecac46",
+        "type": "github"
       },
       "original": {
-        "path": "nix/flakes/homebrew-home-manager-bridge",
-        "type": "path"
-      },
-      "parent": []
+        "owner": "denful",
+        "repo": "import-tree",
+        "type": "github"
+      }
     },
     "nix-darwin": {
       "inputs": {
@@ -218,6 +259,21 @@
         "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.zst"
       }
     },
+    "nixpkgs-lib": {
+      "locked": {
+        "lastModified": 1795928076,
+        "narHash": "sha256-2/n+aJ69nHqhMh3//zNOzohEu5bI29vtIhtXQ6Cns3M=",
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "rev": "052e13f3a0d2defdd6ac5024c21fc127d1da09ee",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nixpkgs.lib",
+        "type": "github"
+      }
+    },
     "nixpkgs_2": {
       "locked": {
         "lastModified": 1797314405,
@@ -236,7 +292,7 @@
     },
     "nixvim": {
       "inputs": {
-        "flake-parts": "flake-parts",
+        "flake-parts": "flake-parts_2",
         "nixpkgs": [
           "nixpkgs"
         ],
@@ -280,33 +336,23 @@
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
-        "file-associations": "file-associations",
+        "flake-aspects": "flake-aspects",
+        "flake-file": "flake-file",
+        "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
         "homebrew-dbdelve": "homebrew-dbdelve",
-        "homebrew-home-manager-bridge": "homebrew-home-manager-bridge",
+        "import-tree": "import-tree",
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "onepassword-shell-plugins": "onepassword-shell-plugins",
-        "sudo-nopasswd": "sudo-nopasswd",
         "systems": "systems_3",
         "treefmt-nix": "treefmt-nix"
       }
-    },
-    "sudo-nopasswd": {
-      "locked": {
-        "path": "nix/flakes/sudo-nopasswd",
-        "type": "path"
-      },
-      "original": {
-        "path": "nix/flakes/sudo-nopasswd",
-        "type": "path"
-      },
-      "parent": []
     },
     "systems": {
       "flake": false,

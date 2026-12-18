@@ -1,5 +1,13 @@
 { username, ... }:
 {
+  imports = [
+    # keep-sorted start
+    ./fish.nix
+    ./smb
+    ./system
+    # keep-sorted end
+  ];
+
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
   system.stateVersion = 6;

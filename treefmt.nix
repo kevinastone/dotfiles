@@ -1,54 +1,69 @@
-{ pkgs, ... }:
+{ inputs, ... }:
 {
-  projectRootFile = ".git/config";
-
-  programs.fish_indent.enable = true;
-  # programs.shellcheck.enable = true;
-
-  # GitHub Actions linter
-  programs.actionlint.enable = true;
-
-  # Shell formatting
-  programs.shfmt = {
-    enable = true;
-    indent_size = 2;
-    simplify = true;
+  flake-file.inputs.treefmt-nix = {
+    url = "github:numtide/treefmt-nix";
+    inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  # Python formatter (for custom modules & helper scripts)
-  programs.ruff-format.enable = true;
+  imports = [
+    inputs.treefmt-nix.flakeModule
+  ];
 
-  # JSON formatter
-  programs.biome.enable = true;
-  programs.biome.settings.formatter = {
-    indentStyle = "space";
-    indentWidth = 2;
-  };
+  perSystem =
+    { pkgs, ... }:
+    {
+      treefmt = {
+        projectRootFile = ".git/config";
 
-  # YAML formatter
-  programs.yamlfmt.enable = true;
-  programs.yamlfmt.settings.formatter = {
-    retain_line_breaks_single = true;
-  };
+        programs.fish_indent.enable = true;
+        # programs.shellcheck.enable = true;
 
-  # toml formatter
-  programs.taplo.enable = true;
+        # GitHub Actions linter
+        programs.actionlint.enable = true;
 
-  programs.mdformat.enable = true;
+        # Shell formatting
+        programs.shfmt = {
+          enable = true;
+          indent_size = 2;
+          simplify = true;
+        };
 
-  programs.keep-sorted.enable = true;
+        # Python formatter (for custom modules & helper scripts)
+        programs.ruff-format.enable = true;
 
-  # Nix formatters
-  programs.nixfmt.enable = true;
-  programs.statix.enable = true;
-  programs.deadnix.enable = true;
-  settings.formatter = {
-    deadnix.priority = 1;
-    statix.priority = 2;
-    nixfmt.priority = 3;
-    nufmt = {
-      command = "${pkgs.nufmt}/bin/nufmt";
-      includes = [ "*.nu" ];
+        # JSON formatter
+        programs.biome.enable = true;
+        programs.biome.settings.formatter = {
+          indentStyle = "space";
+          indentWidth = 2;
+        };
+
+        # YAML formatter
+        programs.yamlfmt.enable = true;
+        programs.yamlfmt.settings.formatter = {
+          retain_line_breaks_single = true;
+        };
+
+        # toml formatter
+        programs.taplo.enable = true;
+
+        programs.mdformat.enable = true;
+
+        programs.keep-sorted.enable = true;
+
+        # Nix formatters
+        programs.nixfmt.enable = true;
+        programs.statix.enable = true;
+        programs.deadnix.enable = true;
+        settings.formatter = {
+          deadnix.priority = 1;
+          statix.priority = 2;
+          nixfmt.priority = 3;
+          nufmt = {
+            command = "${pkgs.nufmt}/bin/nufmt";
+            includes = [ "*.nu" ];
+          };
+        };
+      };
     };
-  };
 }
