@@ -24,6 +24,8 @@ in
       spotify
       sublime
       tailscale
+      wblock
+      wireguard
       zed
       # keep-sorted end
     ];
