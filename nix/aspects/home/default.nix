@@ -23,6 +23,7 @@ in
     includes = [ config.flake.aspects.nixvim ];
 
     darwin = {
+      key = "nix/aspects/home/default.nix#darwin";
       imports = [
         inputs.home-manager.darwinModules.home-manager
         hmSettings
@@ -30,6 +31,7 @@ in
     };
 
     nixos = {
+      key = "nix/aspects/home/default.nix#nixos";
       imports = [
         inputs.home-manager.nixosModules.home-manager
         hmSettings

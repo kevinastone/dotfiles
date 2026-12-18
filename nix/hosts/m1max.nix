@@ -1,12 +1,11 @@
 { config, inputs, ... }:
 let
-  inherit (import ./_lib.nix { inherit config inputs; }) mkDarwinSystem;
+  inherit (import ./_lib.nix { inherit inputs; }) mkDarwinSystem;
 in
 {
   flake.darwinConfigurations."M1Max" = mkDarwinSystem {
     system = "aarch64-darwin";
-    username = "kstone";
-    aspects = with config.flake.aspects; [
+    users.kstone = with config.flake.aspects; [
       # keep-sorted start
       admin
       alfred
@@ -18,6 +17,7 @@ in
       ghostty
       graphics
       hammerspoon
+      home
       icloud
       kya
       media
