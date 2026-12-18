@@ -7,12 +7,10 @@
         dua # disk-usage analyzer
         duckdb
         fpart
-        httpie
         iperf
         iperf3
         moreutils
         mosh
-        ripgrep
         # keep-sorted end
       ];
 
@@ -21,6 +19,7 @@
       programs.broot.enable = true;
       programs.btop.enable = true;
       programs.jq.enable = true;
+      programs.ripgrep.enable = true;
       # keep-sorted end
     };
 }

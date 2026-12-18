@@ -8,9 +8,7 @@
     homeManager =
       { lib, hostPlatform, ... }:
       lib.mkIf hostPlatform.isDarwin {
-        home.shellAliases = {
-          tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
-        };
+        home.shellAliases.tailscale = "/Applications/Tailscale.app/Contents/MacOS/Tailscale";
       };
   };
 }
