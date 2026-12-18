@@ -6,8 +6,6 @@
         # keep-sorted start
         dua # disk-usage analyzer
         fpart
-        iperf
-        iperf3
         moreutils
         mosh
         # keep-sorted end

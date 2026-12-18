@@ -3,10 +3,13 @@
     { pkgs, ... }:
     {
       home.packages = with pkgs; [
+        # keep-sorted start
         arping
+        iperf
+        iperf3
         siege
-        # alternative vnc-viewer (remote-viewer)
-        virt-viewer
+        virt-viewer # alternative vnc-viewer (remote-viewer)
+        # keep-sorted end
       ];
     };
 }
