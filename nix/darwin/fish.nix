@@ -1,4 +1,4 @@
-{ pkgs, username, ... }:
+{ config, pkgs, ... }:
 {
   # Enable alternative shell support in nix-darwin.
   programs.fish.enable = true;
@@ -7,7 +7,7 @@
   ];
 
   # Declare the user that will be running `nix-darwin`.
-  users.users.${username} = {
+  users.users.${config.system.primaryUser} = {
     shell = pkgs.fish;
   };
 }

@@ -14,7 +14,7 @@
 
   flake.aspects.homebrew = {
     darwin =
-      { config, username, ... }:
+      { config, ... }:
       {
         key = "nix/aspects/homebrew.nix";
 
@@ -25,7 +25,7 @@
               # Install Homebrew under the default prefix
               enable = true;
               # User owning the Homebrew prefix
-              user = username;
+              user = config.system.primaryUser;
               taps = {
                 "homebrew/homebrew-core" = inputs.homebrew-core;
                 "homebrew/homebrew-cask" = inputs.homebrew-cask;

@@ -1,4 +1,4 @@
-{ username, ... }:
+{ config, ... }:
 {
   imports = [
     # keep-sorted start
@@ -11,8 +11,6 @@
   # Used for backwards compatibility, please read the changelog before changing.
   # $ darwin-rebuild changelog
   system.stateVersion = 6;
-
-  system.primaryUser = username;
 
   nix.settings.trusted-users = [
     "root"
@@ -30,8 +28,8 @@
   security.pam.services.sudo_local.reattach = true;
 
   # Declare the user that will be running `nix-darwin`.
-  users.users.${username} = {
-    name = username;
-    home = "/Users/${username}";
+  users.users.${config.system.primaryUser} = {
+    name = config.system.primaryUser;
+    home = "/Users/${config.system.primaryUser}";
   };
 }

@@ -16,14 +16,17 @@ in
     in
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = {
-        inherit inputs username hostPlatform;
+        inherit inputs hostPlatform;
         inherit (inputs) self nixpkgs;
       };
       modules =
         map (a: a.resolve { class = "darwin"; }) allAspects
         ++ modules
         ++ [
-          { nixpkgs.hostPlatform = system; }
+          {
+            nixpkgs.hostPlatform = system;
+            system.primaryUser = username;
+          }
           ../default.nix
           ../darwin
           inputs.home-manager.darwinModules.home-manager
