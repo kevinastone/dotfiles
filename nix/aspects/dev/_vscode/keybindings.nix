@@ -1,8 +1,7 @@
 { lib, ... }:
 let
-  # Fetched from https://github.com/microsoft/vscode-sublime-keybindings/blob/main/package.json
-  sublimePackage = lib.importJSON ./vscode-sublime-keybindings/package.json;
-  sublimeKeybindings = sublimePackage.contributes.keybindings;
+  # Extracted from https://github.com/microsoft/vscode-sublime-keybindings/blob/main/package.json
+  sublimeKeybindings = lib.importJSON ./sublime-keybindings.json;
 in
 [
   {
