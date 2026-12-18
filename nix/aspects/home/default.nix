@@ -43,7 +43,7 @@ in
         inputs.nix-index-database.homeModules.default
       ];
 
-      home.stateVersion = "26.05"; # Please read the comment before changing.
+      home.stateVersion = "26.11";
 
       xdg.enable = true;
       home.preferXdgDirectories = true;
