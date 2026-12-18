@@ -6,7 +6,7 @@ in
   mkDarwinSystem =
     {
       system,
-      username ? "kstone",
+      username,
       aspects ? [ ],
       modules ? [ ],
     }:

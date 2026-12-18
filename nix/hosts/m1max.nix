@@ -5,6 +5,7 @@ in
 {
   flake.darwinConfigurations."M1Max" = mkDarwinSystem {
     system = "aarch64-darwin";
+    username = "kstone";
     aspects = with config.flake.aspects; [
       # keep-sorted start
       admin

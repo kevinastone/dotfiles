@@ -28,8 +28,5 @@
   security.pam.services.sudo_local.reattach = true;
 
   # Declare the user that will be running `nix-darwin`.
-  users.users.${config.system.primaryUser} = {
-    name = config.system.primaryUser;
-    home = "/Users/${config.system.primaryUser}";
-  };
+  users.users.${config.system.primaryUser}.home = "/Users/${config.system.primaryUser}";
 }
