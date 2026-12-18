@@ -11,6 +11,7 @@
       services.colima = {
         enable = true;
         dockerPackage = pkgs.docker-client;
+        limaHomeDir = "${config.xdg.dataHome}/lima";
         profiles.default = {
           isActive = true;
           setDockerHost = true;
@@ -25,8 +26,13 @@
         };
       };
 
+      home.packages = with pkgs; [
+        lima
+      ];
+
       programs.ssh.includes = [
         "~/${config.services.colima.colimaHomeDir}/ssh_config"
+        "~/${config.services.colima.limaHomeDir}/*/ssh.config"
       ];
     };
 }
