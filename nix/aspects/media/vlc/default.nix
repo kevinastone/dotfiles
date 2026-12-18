@@ -1,11 +1,21 @@
 { config, ... }:
 {
   flake.aspects.media = {
-    includes = [ config.flake.aspects.file-associations ];
+    includes = [
+      (config.flake.aspects.file-associations._.forApp "org.videolan.vlc" [
+        # keep-sorted start
+        "avi"
+        "flv"
+        "mkv"
+        "mov"
+        "mp4"
+        "wmv"
+        # keep-sorted end
+      ])
+    ];
 
     homeManager =
       {
-        lib,
         pkgs,
         hostPlatform,
         ...
@@ -14,17 +24,6 @@
         {
           home.packages = [ pkgs.vlc-bin ];
           home.file."Library/Preferences/org.videolan.vlc/vlcrc".source = ./vlcrc;
-
-          file-associations = lib.genAttrs [
-            # keep-sorted start
-            "avi"
-            "flv"
-            "mkv"
-            "mov"
-            "mp4"
-            "wmv"
-            # keep-sorted end
-          ] (_: "org.videolan.vlc");
 
           targets.darwin.defaults."org.videolan.vlc" = {
             SUEnableAutomaticChecks = false;
