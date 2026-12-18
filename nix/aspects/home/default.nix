@@ -1,12 +1,40 @@
 { config, inputs, ... }:
+let
+  hmSettings = {
+    home-manager = {
+      useGlobalPkgs = true;
+      useUserPackages = true;
+    };
+  };
+in
 {
-  flake-file.inputs.nix-index-database = {
-    url = "github:nix-community/nix-index-database";
-    inputs.nixpkgs.follows = "nixpkgs";
+  flake-file.inputs = {
+    home-manager = {
+      url = "github:nix-community/home-manager";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   flake.aspects.home = {
     includes = [ config.flake.aspects.nixvim ];
+
+    darwin = {
+      imports = [
+        inputs.home-manager.darwinModules.home-manager
+        hmSettings
+      ];
+    };
+
+    nixos = {
+      imports = [
+        inputs.home-manager.nixosModules.home-manager
+        hmSettings
+      ];
+    };
 
     homeManager = {
       imports = [

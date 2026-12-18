@@ -16,8 +16,7 @@ in
     in
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = {
-        inherit inputs hostPlatform;
-        inherit (inputs) self nixpkgs;
+        inherit (inputs) nixpkgs;
       };
       modules =
         map (a: a.resolve { class = "darwin"; }) allAspects
@@ -26,20 +25,15 @@ in
           {
             nixpkgs.hostPlatform = system;
             system.primaryUser = username;
-          }
-          ../default.nix
-          ../darwin
-          inputs.home-manager.darwinModules.home-manager
-          {
             home-manager = {
-              useGlobalPkgs = true;
-              useUserPackages = true;
               extraSpecialArgs = {
-                inherit inputs hostPlatform;
+                inherit hostPlatform;
               };
               users.${username}.imports = map (a: a.resolve { class = "homeManager"; }) allAspects;
             };
           }
+          ../default.nix
+          ../darwin
         ];
     };
 }
