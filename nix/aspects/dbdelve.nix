@@ -5,12 +5,8 @@
     flake = false;
   };
 
-  flake.aspects.dbdelve = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin = {
-      nix-homebrew.taps."shayanabbas1/homebrew-dbdelve" = inputs.homebrew-dbdelve;
-      homebrew.casks = [ "dbdelve" ];
-    };
-  };
+  flake.aspects.dbdelve.includes = with config.flake.aspects.homebrew._; [
+    (tap "shayanabbas1/homebrew-dbdelve" inputs.homebrew-dbdelve)
+    (cask "dbdelve")
+  ];
 }

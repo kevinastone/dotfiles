@@ -1,9 +1,7 @@
 { config, inputs, ... }:
 {
   flake.aspects.hammerspoon = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew.casks = [ "hammerspoon" ];
+    includes = [ (config.flake.aspects.homebrew._.cask "hammerspoon") ];
 
     homeManager =
       { lib, hostPlatform, ... }:

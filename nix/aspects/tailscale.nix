@@ -1,9 +1,7 @@
 { config, ... }:
 {
   flake.aspects.tailscale = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew.casks = [ "tailscale-app" ];
+    includes = [ (config.flake.aspects.homebrew._.cask "tailscale-app") ];
 
     homeManager =
       { lib, hostPlatform, ... }:

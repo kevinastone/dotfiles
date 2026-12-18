@@ -28,17 +28,12 @@ in
       wireguard
       zed
       # keep-sorted end
-    ];
-    modules = [
-      {
-        # Custom homebrew casks for this machine
-        homebrew.casks = [
-          # keep-sorted start
-          "autodesk-fusion"
-          "hyperbackupexplorer"
-          # keep-sorted end
-        ];
-      }
+      (homebrew._.casks [
+        # keep-sorted start
+        "autodesk-fusion"
+        "hyperbackupexplorer"
+        # keep-sorted end
+      ])
     ];
   };
 }

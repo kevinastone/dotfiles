@@ -1,9 +1,7 @@
 { config, ... }:
 {
   flake.aspects.media = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew.casks = [ "transmission" ];
+    includes = [ (config.flake.aspects.homebrew._.cask "transmission") ];
 
     homeManager.targets.darwin.defaults."org.m0k.transmission" = {
       # Don’t prompt for confirmation before downloading

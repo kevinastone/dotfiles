@@ -1,9 +1,7 @@
 { config, ... }:
 {
   flake.aspects.alfred = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew.casks = [ "alfred" ];
+    includes = [ (config.flake.aspects.homebrew._.cask "alfred") ];
 
     homeManager =
       {

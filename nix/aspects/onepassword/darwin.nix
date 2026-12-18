@@ -1,17 +1,13 @@
 { config, ... }:
 {
   flake.aspects.onepassword = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew = {
-      casks = [
+    includes = with config.flake.aspects.homebrew._; [
+      (casks [
         "1password"
         "1password-cli"
-      ];
-      masApps = {
-        "1Password for Safari" = 1569813296;
-      };
-    };
+      ])
+      (mas { "1Password for Safari" = 1569813296; })
+    ];
 
     homeManager =
       { lib, hostPlatform, ... }:

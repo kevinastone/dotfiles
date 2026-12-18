@@ -1,9 +1,7 @@
 { config, ... }:
 {
   flake.aspects.sublime = {
-    includes = [ config.flake.aspects.homebrew ];
-
-    darwin.homebrew.casks = [ "sublime-text" ];
+    includes = [ (config.flake.aspects.homebrew._.cask "sublime-text") ];
 
     homeManager =
       {

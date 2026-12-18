@@ -1,7 +1,6 @@
 { config, ... }:
 {
-  flake.aspects.wireguard = {
-    includes = [ config.flake.aspects.homebrew ];
-    darwin.homebrew.masApps."Wireguard" = 1451685025;
-  };
+  flake.aspects.wireguard.includes = [
+    (config.flake.aspects.homebrew._.mas { "Wireguard" = 1451685025; })
+  ];
 }
