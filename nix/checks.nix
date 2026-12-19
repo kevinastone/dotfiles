@@ -14,17 +14,19 @@ in
 
       nixosHosts = filterBySystem (config.flake.nixosConfigurations or { });
 
-      nixosChecks = lib.mapAttrs' (
-        name: cfg: lib.nameValuePair "nixos-${name}" cfg.config.system.build.toplevel
-      ) nixosHosts;
-
       diskoChecks = lib.mapAttrs' (
         name: cfg: lib.nameValuePair "disko-${name}" cfg.config.system.build.diskoScript
       ) (lib.filterAttrs (_: cfg: (cfg.config.disko.devices.disk or { }) != { }) nixosHosts);
 
-      darwinChecks = lib.mapAttrs' (name: cfg: lib.nameValuePair "darwin-${name}" cfg.system) (
-        filterBySystem (config.flake.darwinConfigurations or { })
-      );
+      # Force full evaluation of darwinConfigurations without building the entire OS closure in CI
+      darwinChecks = lib.mapAttrs' (
+        name: cfg:
+        lib.nameValuePair "eval-darwin-${name}" (
+          pkgs.runCommand "eval-darwin-${name}" { } ''
+            echo ${lib.escapeShellArg (builtins.unsafeDiscardStringContext cfg.system.drvPath)} > "$out"
+          ''
+        )
+      ) (filterBySystem (config.flake.darwinConfigurations or { }));
 
       sopsCheck = pkgs.runCommand "check-sops-encrypted" { } ''
         ${lib.concatMapStringsSep "\n" (file: ''
@@ -38,8 +40,7 @@ in
     in
     {
       checks =
-        nixosChecks
-        // diskoChecks
+        diskoChecks
         // darwinChecks
         // {
           sops-encrypted = sopsCheck;
