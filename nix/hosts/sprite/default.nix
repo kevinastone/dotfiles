@@ -34,6 +34,7 @@ in
 
     modules = [
       {
+        networking.firewall.enable = true;
         time.timeZone = "America/Chicago";
       }
     ];
