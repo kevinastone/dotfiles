@@ -3,6 +3,10 @@
 
 terraform {
   required_providers {
+    cloudflare = {
+      source  = "cloudflare/cloudflare"
+      version = "~> 5.0"
+    }
     google = {
       source  = "hashicorp/google"
       version = ">= 6.0"
@@ -35,6 +39,13 @@ provider "google" {
   project = var.project
   region  = var.region
   zone    = var.zone
+}
+
+# Authenticates via CLOUDFLARE_API_TOKEN environment variable (Zone:Read + DNS:Edit)
+provider "cloudflare" {}
+
+data "cloudflare_zones" "domain" {
+  name = "kevinastone.com"
 }
 
 resource "google_compute_address" "wireguard" {
@@ -94,6 +105,15 @@ resource "google_compute_instance" "wireguard" {
   lifecycle {
     ignore_changes = [boot_disk[0].initialize_params[0].image]
   }
+}
+
+resource "cloudflare_dns_record" "wireguard" {
+  zone_id = data.cloudflare_zones.domain.result[0].id
+  name    = "wireguard.kevinastone.com"
+  type    = "A"
+  content = google_compute_address.wireguard.address
+  ttl     = 300
+  proxied = false
 }
 
 output "public_ip" {

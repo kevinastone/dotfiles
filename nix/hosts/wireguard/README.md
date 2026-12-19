@@ -4,16 +4,17 @@ NixOS `x86_64-linux` WireGuard hub on Google Compute Engine (Always Free `e2-mic
 
 ## Initial Provisioning
 
-Authenticate with GCP (from inside the `nix develop` / `direnv` shell):
+Authenticate with GCP (from inside the `nix develop` / `direnv` shell; `nix/hosts/wireguard/.envrc` loads `CLOUDFLARE_API_TOKEN` from 1Password automatically after `direnv allow`):
 
 ```sh
 gcloud auth application-default login
+cd nix/hosts/wireguard
+direnv allow
 ```
 
-Create the VM as `e2-small` (2 GiB RAM) for the initial `nixos-anywhere` kexec bootstrap:
+Create the VM as `e2-small` (2 GiB RAM) for the initial `nixos-anywhere` kexec bootstrap (this also manages the `wireguard.kevinastone.com` Cloudflare `A` record):
 
 ```sh
-cd nix/hosts/wireguard
 tofu init
 tofu apply -var machine_type=e2-small
 ```
