@@ -30,6 +30,8 @@
             --flake ".#$host" \
             --build-on remote \
             --extra-files "$extra" \
+            --ssh-option StrictHostKeyChecking=no \
+            --ssh-option UserKnownHostsFile=/dev/null \
             "$@" \
             "$target"
         '';
