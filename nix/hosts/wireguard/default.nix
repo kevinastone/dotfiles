@@ -24,10 +24,10 @@ in
 
     modules = [
       {
-        # Public internet-facing EC2 instance (t4g.nano): allow only SSH (22) and WireGuard (51820/udp)
+        # Public internet-facing EC2 instance (t4g.small): allow only SSH (22) and WireGuard (51820/udp)
         networking.firewall.enable = true;
 
-        # Compressed RAM swap for 512 MB t4g.nano
+        # Compressed RAM swap for EC2 instance
         zramSwap.enable = true;
       }
     ];

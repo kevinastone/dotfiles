@@ -30,6 +30,8 @@
                 owner = "systemd-network";
               };
 
+              networking.firewall.trustedInterfaces = [ "wg0" ];
+
               systemd.network = {
                 netdevs."50-wg0" = {
                   netdevConfig = {
@@ -78,7 +80,10 @@
               };
 
               boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
-              networking.firewall.allowedUDPPorts = [ listenPort ];
+              networking.firewall = {
+                allowedUDPPorts = [ listenPort ];
+                trustedInterfaces = [ "wg0" ];
+              };
 
               systemd.network = {
                 netdevs."50-wg0" = {
