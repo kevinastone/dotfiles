@@ -1,0 +1,101 @@
+# Provisions the WireGuard GCE host (Always Free e2-micro in us-west1) with a static IPv4.
+# See README.md for full bootstrap and DNS cutover instructions.
+
+terraform {
+  required_providers {
+    google = {
+      source  = "hashicorp/google"
+      version = ">= 6.0"
+    }
+  }
+}
+
+variable "project" {
+  type    = string
+  default = "kevinastone"
+}
+
+variable "region" {
+  type    = string
+  default = "us-west1"
+}
+
+variable "zone" {
+  type    = string
+  default = "us-west1-b"
+}
+
+variable "machine_type" {
+  type        = string
+  default     = "e2-micro"
+  description = "Use e2-small during initial nix-provision kexec, then return to Always Free e2-micro"
+}
+
+provider "google" {
+  project = var.project
+  region  = var.region
+  zone    = var.zone
+}
+
+resource "google_compute_address" "wireguard" {
+  name   = "wireguard"
+  region = var.region
+}
+
+resource "google_compute_firewall" "wireguard" {
+  name    = "wireguard"
+  network = "default"
+
+  allow {
+    protocol = "tcp"
+    ports    = ["22"]
+  }
+
+  allow {
+    protocol = "udp"
+    ports    = ["51820"]
+  }
+
+  source_ranges = ["0.0.0.0/0"]
+  target_tags   = ["wireguard"]
+}
+
+resource "google_compute_instance" "wireguard" {
+  name                      = "wireguard"
+  machine_type              = var.machine_type
+  zone                      = var.zone
+  allow_stopping_for_update = true
+  tags                      = ["wireguard"]
+
+  boot_disk {
+    initialize_params {
+      image = "debian-cloud/debian-13"
+      size  = 20
+      type  = "pd-standard"
+    }
+  }
+
+  # NixOS UEFI kernels are unsigned; disable Secure Boot on Shielded VM
+  shielded_instance_config {
+    enable_secure_boot = false
+  }
+
+  network_interface {
+    network = "default"
+    access_config {
+      nat_ip = google_compute_address.wireguard.address
+    }
+  }
+
+  metadata = {
+    ssh-keys = "kstone:${trimspace(file("${path.module}/../../keys/kstone.pub"))}"
+  }
+
+  lifecycle {
+    ignore_changes = [boot_disk[0].initialize_params[0].image]
+  }
+}
+
+output "public_ip" {
+  value = google_compute_address.wireguard.address
+}

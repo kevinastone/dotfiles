@@ -7,8 +7,10 @@
           (with pkgs; [
             # keep-sorted start
             age
+            google-cloud-sdk
             nixos-anywhere
             nixos-rebuild
+            opentofu
             qemu
             sops
             # keep-sorted end

@@ -2,3 +2,6 @@
 .DS_Store
 *.swp
 .direnv/
+.terraform/
+*.tfstate
+*.tfstate.*

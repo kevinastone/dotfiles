@@ -11,12 +11,13 @@ in
 
   flake.nixosConfigurations.${hostName} = mkNixosSystem {
     inherit hostName;
-    system = "aarch64-linux";
+    system = "x86_64-linux";
 
     aspects = with config.flake.aspects; [
       # keep-sorted start
+      (disko._.single-disk "/dev/sda")
       (vpn._.server { sopsFile = ./wireguard.sops.yaml; })
-      hardware._.ec2
+      hardware._.gce
       # keep-sorted end
     ];
 
@@ -24,10 +25,11 @@ in
 
     modules = [
       {
-        # Public internet-facing EC2 instance (t4g.small): allow only SSH (22) and WireGuard (51820/udp)
+        # Public internet-facing GCE instance (e2-micro): allow only SSH (22) and WireGuard (51820/udp)
         networking.firewall.enable = true;
 
-        # Compressed RAM swap for EC2 instance
+        # Lean headless appliance: skip manpages/docs and add zram swap for 1 GiB e2-micro
+        documentation.enable = false;
         zramSwap.enable = true;
       }
     ];
