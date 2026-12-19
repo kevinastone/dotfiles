@@ -14,6 +14,8 @@ in
     publicKey = "TAvyulV58VWo9GiK/qA7DvqgSuZ44FDY2r9EdwUFtEc=";
   };
 
+  otlp.proxyAddress = config.vpn.peers.${hostName}.address;
+
   flake.nixosConfigurations.${hostName} = mkNixosSystem {
     inherit hostName;
     system = "x86_64-linux";
@@ -22,9 +24,9 @@ in
       # keep-sorted start
       (disko._.single-disk "/dev/nvme0n1")
       (k8s-cluster._.node hostName)
-      (otlp._.proxy config.vpn.peers.${hostName}.address)
       hardware._.amd
       otlp
+      otlp._.proxy
       # keep-sorted end
       (vpn._.client {
         name = hostName;
