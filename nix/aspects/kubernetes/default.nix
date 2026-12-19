@@ -48,6 +48,7 @@
 
         boot.kernelModules = [
           "br_netfilter"
+          "iscsi_tcp"
           "overlay"
         ];
 
@@ -73,6 +74,7 @@
 
         # Ensure directories expected by kubeadm / CNI / CSI plugins exist
         systemd.tmpfiles.rules = [
+          "L+ /usr/local/bin - - - - /run/current-system/sw/bin"
           "d /etc/kubernetes/manifests 0755 root root -"
           "d /opt/cni/bin 0755 root root -"
           "d /var/lib/kubelet 0755 root root -"

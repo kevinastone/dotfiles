@@ -6,14 +6,17 @@ let
 
   mkHomeManager =
     { hostPlatform, users }:
-    lib.optionalAttrs (users != { }) {
+    let
+      hmUsers = lib.filterAttrs (_: userAspects: userAspects != [ ]) users;
+    in
+    lib.optionalAttrs (hmUsers != { }) {
       home-manager = {
         extraSpecialArgs = {
           inherit hostPlatform;
         };
         users = lib.mapAttrs (_user: userAspects: {
           imports = resolveClass "homeManager" userAspects;
-        }) users;
+        }) hmUsers;
       };
     };
 in
