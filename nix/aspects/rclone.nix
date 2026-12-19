@@ -1,4 +1,3 @@
-{ config, ... }:
 let
   mkTimer =
     {
@@ -49,16 +48,12 @@ in
       {
         remote,
         path,
-        sopsFile,
-        secretKey ? "rclone_conf",
+        configFile,
         name ? "rclone",
         includes ? [ ],
-        user ? null,
         transfers ? 32,
       }:
       {
-        includes = [ config.flake.aspects.sops ];
-
         nixos =
           {
             config,
@@ -67,7 +62,7 @@ in
             ...
           }:
           let
-            resolvedUser = if user != null then user else config.system.primaryUser;
+            resolvedConfig = if builtins.isFunction configFile then configFile config else configFile;
             resolvedRemote = if builtins.isFunction remote then remote config else remote;
             includeFlags = lib.concatMapStringsSep " " (
               pattern: "--include ${lib.escapeShellArg pattern}"
@@ -77,7 +72,7 @@ in
               scriptName: src: dst:
               pkgs.writeShellScriptBin scriptName ''
                 set -euo pipefail
-                export RCLONE_CONFIG=${lib.escapeShellArg config.sops.secrets.${secretKey}.path}
+                export RCLONE_CONFIG=${lib.escapeShellArg resolvedConfig}
                 export RCLONE_LOG_LEVEL=INFO
                 export RCLONE_TRANSFERS=${toString transfers}
                 if [ -t 1 ]; then
@@ -90,11 +85,6 @@ in
               '';
           in
           {
-            sops.secrets.${secretKey} = {
-              inherit sopsFile;
-              owner = resolvedUser;
-            };
-
             environment.systemPackages = [
               pkgs.rclone
               (mkSyncScript "${name}-backup" path resolvedRemote)
