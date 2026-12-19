@@ -41,10 +41,11 @@ Enter the devShell (`direnv allow` or `nix develop`) to get `nix-provision`, `ni
 Requires your SOPS age key at `~/.config/sops/age/keys.txt` (override via `SOPS_AGE_KEY_FILE`). `nix-provision` runs `nixos-anywhere` with `--build-on remote`, partitions disks via `disko`, and seeds `/var/lib/sops-nix/key.txt` (`0600`):
 
 ```sh
-nix-provision <host> <user>@<target-ip>
+nix-provision <host> [target] [nixos-anywhere args...]
 
 # Examples:
-nix-provision ser5 root@192.168.120.5
+nix-provision ser5
+nix-provision ser5 kstone@192.168.20.121
 nix-provision wireguard kstone@8.231.220.115
 ```
 

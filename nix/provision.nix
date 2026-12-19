@@ -23,14 +23,20 @@ in
             name = "nix-provision";
             runtimeInputs = [ pkgs.nixos-anywhere ];
             text = ''
-              if [ "$#" -lt 2 ]; then
-                echo "Usage: nix-provision <host> <target> [nixos-anywhere args...]" >&2
+              if [ "$#" -lt 1 ]; then
+                echo "Usage: nix-provision <host> [target] [nixos-anywhere args...]" >&2
                 exit 1
               fi
 
               host="$1"
-              target="$2"
-              shift 2
+              shift
+
+              if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
+                target="$1"
+                shift
+              else
+                target="$host"
+              fi
 
               key_file="''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
               if [ ! -f "$key_file" ]; then
