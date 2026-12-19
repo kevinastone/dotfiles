@@ -46,6 +46,7 @@
           ./nix/flake.nix
           ./treefmt.nix
           (inputs.import-tree ./nix/aspects)
+          (inputs.import-tree ./nix/clusters)
           (inputs.import-tree ./nix/hosts)
         ];
 
