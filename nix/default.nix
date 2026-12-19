@@ -14,9 +14,11 @@
       "flakes"
     ];
     extra-substituters = [
+      "https://kevinastone.cachix.org"
       "https://nix-community.cachix.org"
     ];
     extra-trusted-public-keys = [
+      "kevinastone.cachix.org-1:Rnmvd26FdCXbx1GWztxCMOKJxi5224spods1EnL/yC8="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
     ];
   };

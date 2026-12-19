@@ -23,10 +23,12 @@
   nixConfig = {
     extra-substituters = [
       "https://catppuccin.cachix.org"
+      "https://kevinastone.cachix.org"
       "https://nix-community.cachix.org"
     ];
     extra-trusted-public-keys = [
       "catppuccin.cachix.org-1:noG/4HkbhJb+lUAdKrph6LaozJvAeEEZj4N732IysmU="
+      "kevinastone.cachix.org-1:Rnmvd26FdCXbx1GWztxCMOKJxi5224spods1EnL/yC8="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
     ];
   };

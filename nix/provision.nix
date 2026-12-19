@@ -30,6 +30,7 @@
             --flake ".#$host" \
             --build-on remote \
             --extra-files "$extra" \
+            --option accept-flake-config true \
             --ssh-option StrictHostKeyChecking=no \
             --ssh-option UserKnownHostsFile=/dev/null \
             "$@" \
