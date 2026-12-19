@@ -28,5 +28,16 @@
         "virtio_scsi"
       ];
     };
+
+    ec2.nixos =
+      { modulesPath, ... }:
+      {
+        key = "nix/aspects/hardware.nix#ec2";
+        imports = [
+          "${modulesPath}/virtualisation/amazon-image.nix"
+        ];
+
+        ec2.efi = true;
+      };
   };
 }
