@@ -23,8 +23,10 @@
           ];
 
           nixos =
-            { config, ... }:
+            { config, pkgs, ... }:
             {
+              environment.systemPackages = [ pkgs.wireguard-tools ];
+
               sops.secrets.${privateKeySecret} = {
                 inherit sopsFile;
                 owner = "systemd-network";
@@ -72,8 +74,10 @@
           ];
 
           nixos =
-            { config, ... }:
+            { config, pkgs, ... }:
             {
+              environment.systemPackages = [ pkgs.wireguard-tools ];
+
               sops.secrets.${privateKeySecret} = {
                 inherit sopsFile;
                 owner = "systemd-network";
