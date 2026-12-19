@@ -42,11 +42,8 @@ ssh wireguard.kevinastone.com 'sudo wg show; ip addr show wg0'
 
 ## Updates
 
-Build on an `x86_64-linux` host (e.g. `ser8`) or directly on the VM (uses `kevinastone.cachix.org` + `zramSwap`):
-
 ```sh
-nixos-rebuild switch --flake .#wireguard \
-  --target-host wireguard.kevinastone.com \
-  --build-host wireguard.kevinastone.com \
-  --sudo
+nix-deploy wireguard
+# Or build on a faster x86_64-linux host:
+nix-deploy wireguard --build-host ser8
 ```

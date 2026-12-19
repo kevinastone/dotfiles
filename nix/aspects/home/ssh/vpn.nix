@@ -14,6 +14,10 @@
     in
     {
       programs.ssh.settings = {
+        "wireguard" = {
+          HostName = "wireguard.kevinastone.com";
+          ForwardAgent = true;
+        };
         "wireguard.kevinastone.com" = {
           ForwardAgent = true;
         };

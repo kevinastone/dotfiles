@@ -16,6 +16,7 @@
             # keep-sorted end
           ])
           ++ [
+            config.packages.nix-deploy
             config.packages.nix-provision
           ];
       };
