@@ -14,6 +14,8 @@ jobs:
         include:
           - system: x86_64-linux
             os: ubuntu-latest
+          - system: aarch64-linux
+            os: ubuntu-24.04-arm
           - system: aarch64-darwin
             os: macos-latest
     steps:
@@ -22,6 +24,7 @@ jobs:
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
+            accept-flake-config = true
             min-free = 5368709120  # 5GB
             max-free = 10737418240 # 10GB
       - run: nix flake check --impure --override-input systems github:nix-systems/${{ matrix.system }} --no-write-lock-file --no-update-lock-file

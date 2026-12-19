@@ -1,6 +1,7 @@
 {
   imports = [
     # keep-sorted start
+    ./checks.nix
     ./devShell.nix
     ./provision.nix
     # keep-sorted end
