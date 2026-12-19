@@ -4,6 +4,16 @@ let
 
   resolveClass = class: aspects: map (a: a.resolve { inherit class; }) aspects;
 
+  defaultPrimaryUser =
+    fn: users:
+    let
+      names = builtins.attrNames users;
+    in
+    if builtins.length names == 1 then
+      builtins.head names
+    else
+      throw "${fn}: set primaryUser when users does not have exactly 1 entry";
+
   mkHomeManager =
     { hostPlatform, users }:
     let
@@ -26,15 +36,7 @@ in
       system,
       aspects ? [ ],
       users ? { },
-      primaryUser ? (
-        let
-          names = builtins.attrNames users;
-        in
-        if builtins.length names == 1 then
-          builtins.head names
-        else
-          throw "mkDarwinSystem: set primaryUser when users does not have exactly 1 entry"
-      ),
+      primaryUser ? defaultPrimaryUser "mkDarwinSystem" users,
       modules ? [ ],
     }:
     let
@@ -67,6 +69,7 @@ in
       hostName,
       aspects ? [ ],
       users ? { },
+      primaryUser ? defaultPrimaryUser "mkNixosSystem" users,
       modules ? [ ],
     }:
     let
@@ -85,6 +88,7 @@ in
             {
               nixpkgs.hostPlatform = system;
               networking.hostName = hostName;
+              system.primaryUser = primaryUser;
               users.users = lib.mapAttrs (_user: _userAspects: {
                 isNormalUser = true;
                 extraGroups = [ "wheel" ];

@@ -9,20 +9,27 @@
     # keep-sorted end
   ];
 
-  # Used for backwards compatibility, please read the changelog before changing.
-  # https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion
-  system.stateVersion = "26.11";
+  options.system.primaryUser = lib.mkOption {
+    type = lib.types.str;
+    description = "Primary user for single-user services (mirrors nix-darwin's system.primaryUser)";
+  };
 
-  time.timeZone = lib.mkDefault "America/Los_Angeles";
+  config = {
+    # Used for backwards compatibility, please read the changelog before changing.
+    # https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion
+    system.stateVersion = "26.11";
 
-  nix.settings.trusted-users = [
-    "root"
-    "@wheel"
-  ];
+    time.timeZone = lib.mkDefault "America/Los_Angeles";
 
-  nix.gc.dates = "weekly";
+    nix.settings.trusted-users = [
+      "root"
+      "@wheel"
+    ];
 
-  environment.systemPackages = [
-    pkgs.ghostty.terminfo
-  ];
+    nix.gc.dates = "weekly";
+
+    environment.systemPackages = [
+      pkgs.ghostty.terminfo
+    ];
+  };
 }
