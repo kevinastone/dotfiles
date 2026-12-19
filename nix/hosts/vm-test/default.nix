@@ -7,6 +7,13 @@ in
     system = "aarch64-linux";
     hostName = "vm-test";
 
+    aspects = with config.flake.aspects; [
+      # keep-sorted start
+      networkd
+      wifi
+      # keep-sorted end
+    ];
+
     users.kstone = with config.flake.aspects; [
       # keep-sorted start
       catppuccin
@@ -17,8 +24,6 @@ in
     modules = [
       inputs.disko.nixosModules.disko
       {
-        networking.useDHCP = true;
-
         boot.loader.systemd-boot.enable = true;
         boot.loader.efi.canTouchEfiVariables = true;
         boot.initrd.availableKernelModules = [
