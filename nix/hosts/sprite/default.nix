@@ -22,6 +22,10 @@ in
       wayvnc
       wifi
       # keep-sorted end
+      (backup._.for {
+        prefix = "arcade";
+        path = "/opt/roms";
+      })
       (vpn._.client {
         name = hostName;
         sopsFile = ./wireguard.sops.yaml;
