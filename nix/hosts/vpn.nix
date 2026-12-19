@@ -35,14 +35,6 @@ in
   };
 
   config = {
-    # External (not yet migrated to NixOS) VPN peers; move into each host file when defined
-    vpn.peers = {
-      sprite = {
-        address = "10.200.31.10";
-        publicKey = "LXLm67LB2mplnC11JuhqOcBjkix9KD9OdiKFIDjoqVo=";
-      };
-    };
-
     flake.aspects.vpn.provides = {
       client =
         { name, sopsFile }:

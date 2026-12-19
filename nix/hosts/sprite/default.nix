@@ -1,0 +1,41 @@
+{ config, inputs, ... }:
+let
+  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
+  hostName = "sprite";
+in
+{
+  vpn.peers.${hostName} = {
+    address = "10.200.31.10";
+    publicKey = "LXLm67LB2mplnC11JuhqOcBjkix9KD9OdiKFIDjoqVo=";
+  };
+
+  flake.nixosConfigurations.${hostName} = mkNixosSystem {
+    inherit hostName;
+    system = "x86_64-linux";
+
+    aspects = with config.flake.aspects; [
+      # keep-sorted start
+      (disko._.single-disk "/dev/nvme0n1")
+      hardware._.intel
+      networkd
+      otlp._.tunnel
+      wayvnc
+      wifi
+      # keep-sorted end
+      (vpn._.client {
+        name = hostName;
+        sopsFile = ./wireguard.sops.yaml;
+      })
+    ];
+
+    modules = [
+      {
+        time.timeZone = "America/Chicago";
+      }
+    ];
+
+    users.kstone = [
+      config.flake.aspects.retro
+    ];
+  };
+}
