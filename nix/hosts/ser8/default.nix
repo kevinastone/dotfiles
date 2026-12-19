@@ -22,6 +22,7 @@ in
       # keep-sorted start
       (disko._.single-disk "/dev/nvme0n1")
       (k8s-cluster._.node hostName)
+      (otlp._.proxy config.vpn.peers.${hostName}.address)
       hardware._.amd
       otlp
       # keep-sorted end
