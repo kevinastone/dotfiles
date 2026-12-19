@@ -15,7 +15,6 @@
     {
       programs.ssh.settings = {
         "wireguard.kevinastone.com" = {
-          User = "admin";
           ForwardAgent = true;
         };
       }
