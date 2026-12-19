@@ -1,4 +1,11 @@
 {
+  imports = [
+    # keep-sorted start
+    ./devShell.nix
+    ./provision.nix
+    # keep-sorted end
+  ];
+
   flake-file = {
     description = "My nix system flake";
 

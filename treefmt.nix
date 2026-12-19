@@ -40,6 +40,7 @@
 
         # YAML formatter
         programs.yamlfmt.enable = true;
+        programs.yamlfmt.excludes = [ "*.sops.yaml" ];
         programs.yamlfmt.settings.formatter = {
           retain_line_breaks_single = true;
         };
