@@ -68,3 +68,31 @@ colmena apply --on @k8s --parallel 1
 # Or deploy a single node
 colmena apply --on ser5
 ```
+
+## Upgrading Kubernetes
+
+Because `pkgs.kubernetes` bundles `kubeadm`, `kubelet`, and `kubectl` together, minor upgrades (`1.37.x` → `1.38.x`) should be rolled one node at a time starting with the primary control-plane node so `kubelet` is never newer than `kube-apiserver`:
+
+1. Check the upgrade plan:
+
+   ```sh
+   ssh ser8 'sudo kubeadm upgrade plan'
+   ```
+
+1. Upgrade the first control-plane node (`ser8`):
+
+   ```sh
+   kubectl drain ser8 --ignore-daemonsets --delete-emptydir-data
+   colmena apply --on ser8
+   ssh ser8 'sudo kubeadm upgrade apply v1.38.x'
+   kubectl uncordon ser8
+   ```
+
+1. Upgrade the remaining control-plane nodes one at a time (`ser5max`, then `ser5`):
+
+   ```sh
+   kubectl drain ser5max --ignore-daemonsets --delete-emptydir-data
+   colmena apply --on ser5max
+   ssh ser5max 'sudo kubeadm upgrade node'
+   kubectl uncordon ser5max
+   ```
