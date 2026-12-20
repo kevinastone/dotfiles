@@ -14,14 +14,14 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Free disk space
         continue-on-error: true
         run: |
           sudo rm -rf /Applications/Xcode*
           sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes/*
       - name: Install Nix
-        uses: cachix/install-nix-action@v31
+        uses: cachix/install-nix-action@v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
