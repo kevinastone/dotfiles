@@ -14,8 +14,12 @@ in
   };
 
   flake.aspects.catppuccin = {
-    darwin = nixSettings;
-    nixos = nixSettings;
+    darwin = nixSettings // {
+      key = "nix/aspects/catppuccin.nix#darwin";
+    };
+    nixos = nixSettings // {
+      key = "nix/aspects/catppuccin.nix#nixos";
+    };
 
     homeManager =
       {
@@ -25,6 +29,8 @@ in
         ...
       }:
       {
+        key = "nix/aspects/catppuccin.nix#homeManager";
+
         imports = [
           inputs.catppuccin.homeModules.catppuccin
         ];

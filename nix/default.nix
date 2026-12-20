@@ -1,9 +1,5 @@
 { nixpkgs, pkgs, ... }:
 {
-  imports = [
-    ./overlays
-  ];
-
   # Pin flake registry and NIX_PATH to nixpkgs input to prevent redundant downloads
   nix.registry.nixpkgs.flake = nixpkgs;
   nix.nixPath = [ "nixpkgs=${nixpkgs}" ];

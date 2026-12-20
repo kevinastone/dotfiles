@@ -3,24 +3,26 @@
     { config, lib, ... }:
     lib.mkIf config.programs.jujutsu.enable {
       programs.antigravity-cli.permissions.allow = [
-        "command(jj status)"
-        "command(jj log)"
-        "command(jj commit)"
-        "command(jj new)"
-        "command(jj bookmark)"
+        # keep-sorted start
         "command(jj abandon)"
-        "command(jj squash)"
-        "command(jj rebase)"
-        "command(jj edit)"
-        "command(jj describe)"
-        "command(jj diff)"
-        "command(jj show)"
-        "command(jj restore)"
-        "command(jj split)"
-        "command(jj resolve)"
+        "command(jj bookmark)"
+        "command(jj commit)"
         "command(jj config get)"
         "command(jj config list)"
+        "command(jj describe)"
+        "command(jj diff)"
+        "command(jj edit)"
+        "command(jj log)"
+        "command(jj new)"
         "command(jj op log)"
+        "command(jj rebase)"
+        "command(jj resolve)"
+        "command(jj restore)"
+        "command(jj show)"
+        "command(jj split)"
+        "command(jj squash)"
+        "command(jj status)"
+        # keep-sorted end
       ];
 
       home.file.".gemini/config/rules/jujutsu.md".text = ''

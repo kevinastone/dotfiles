@@ -30,13 +30,17 @@
     # Fallback DHCP for wireless and other non-wired interfaces (lower priority than wired)
     provides.wireless = {
       includes = [ config.flake.aspects.networkd ];
-      nixos.systemd.network.networks."50-interfaces" = {
-        matchConfig.Name = "*";
-        networkConfig = {
-          DHCP = "yes";
-          MulticastDNS = true;
+      nixos = {
+        key = "nix/aspects/networkd/default.nix#wireless";
+
+        systemd.network.networks."50-interfaces" = {
+          matchConfig.Name = "*";
+          networkConfig = {
+            DHCP = "yes";
+            MulticastDNS = true;
+          };
+          dhcpV4Config.RouteMetric = 1024;
         };
-        dhcpV4Config.RouteMetric = 1024;
       };
     };
   };
