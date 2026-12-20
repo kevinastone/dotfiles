@@ -43,7 +43,7 @@ ssh wireguard.kevinastone.com 'sudo wg show; ip addr show wg0'
 ## Updates
 
 ```sh
-nix-deploy wireguard
+colmena apply --on @vpn
 # Or build on a faster x86_64-linux host:
 nix-deploy wireguard --build-host ser8
 ```

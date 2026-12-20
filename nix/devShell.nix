@@ -7,6 +7,7 @@
           (with pkgs; [
             # keep-sorted start
             age
+            colmena
             google-cloud-sdk
             nixos-anywhere
             nixos-rebuild

@@ -9,6 +9,8 @@ in
     publicKey = "LXLm67LB2mplnC11JuhqOcBjkix9KD9OdiKFIDjoqVo=";
   };
 
+  colmena.hosts.${hostName}.tags = [ "parents" ];
+
   flake.nixosConfigurations.${hostName} = mkNixosSystem {
     inherit hostName;
     system = "x86_64-linux";

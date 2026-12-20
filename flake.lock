@@ -35,6 +35,32 @@
         "type": "github"
       }
     },
+    "colmena": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ],
+        "stable": [
+          "nixpkgs"
+        ],
+        "systems": [
+          "systems"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797587785,
+        "narHash": "sha256-pIuY0mt5iQVkOG6GIzJVhpfVMWtgSJJJoiNfvdYXeRQ=",
+        "owner": "zhaofengli",
+        "repo": "colmena",
+        "rev": "726d62dec974a561c313d5410fb16daea23b77ad",
+        "type": "github"
+      },
+      "original": {
+        "owner": "zhaofengli",
+        "repo": "colmena",
+        "type": "github"
+      }
+    },
     "disko": {
       "inputs": {
         "nixpkgs": [
@@ -356,6 +382,7 @@
     "root": {
       "inputs": {
         "catppuccin": "catppuccin",
+        "colmena": "colmena",
         "disko": "disko",
         "flake-aspects": "flake-aspects",
         "flake-file": "flake-file",

@@ -3,6 +3,7 @@
     # keep-sorted start
     ./cache.nix
     ./checks.nix
+    ./colmena.nix
     ./devShell.nix
     ./provision.nix
     # keep-sorted end

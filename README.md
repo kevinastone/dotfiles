@@ -34,7 +34,7 @@ sudo darwin-rebuild switch --flake ~/dotfiles
 
 ## NixOS Hosts
 
-Enter the devShell (`direnv allow` or `nix develop`) to get `nix-provision`, `nix-deploy`, `nixos-anywhere`, `nixos-rebuild`, `sops`, `age`, `tofu`, `gcloud`, and `qemu`.
+Enter the devShell (`direnv allow` or `nix develop`) to get `colmena`, `nix-provision`, `nix-deploy`, `nixos-anywhere`, `nixos-rebuild`, `sops`, `age`, `tofu`, `gcloud`, and `qemu`.
 
 ### Provisioning a New Host (`nix-provision`)
 
@@ -51,9 +51,33 @@ nix-provision wireguard kstone@8.231.220.115
 
 See [nix/hosts/wireguard/README.md](nix/hosts/wireguard/README.md) for GCP OpenTofu provisioning of `wireguard`.
 
-### Deploying Updates (`nix-deploy`)
+### Deploying Updates (`colmena` / `nix-deploy`)
 
-`nix-deploy` wraps `nixos-rebuild switch --sudo` and defaults `--target-host` and `--build-host` to `<host>`:
+Fleet deployments are managed with `colmena` (`nix/colmena.nix`) with `buildOnTarget = true`:
+
+| Host(s) | Tags |
+| --- | --- |
+| `ser5`, `ser5max`, `ser8` | `@k8s`, `@home` |
+| `sprite` | `@parents` |
+| `wireguard` | `@vpn` |
+
+```sh
+# Rolling deploy across k8s (one node at a time)
+colmena apply --on @k8s --parallel 1
+
+# Deploy a single tag or host
+colmena apply --on @vpn
+colmena apply --on @parents
+colmena apply --on ser5
+
+# Build only without switching
+colmena build --on @k8s
+
+# Deploy the whole fleet
+colmena apply
+```
+
+For ad-hoc single-host deploys or custom `--build-host` / target overrides, `nix-deploy` wraps `nixos-rebuild switch --sudo`:
 
 ```sh
 nix-deploy <host> [target] [nixos-rebuild args...]
@@ -61,7 +85,6 @@ nix-deploy <host> [target] [nixos-rebuild args...]
 # Examples:
 nix-deploy wireguard
 nix-deploy wireguard --build-host ser8
-nix-deploy ser5
 nix-deploy sprite jump-sprite
 ```
 

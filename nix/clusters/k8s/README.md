@@ -73,7 +73,9 @@ kubectl label node <host> node.kubernetes.io/exclude-from-external-load-balancer
 ## Updates
 
 ```sh
-nix-deploy ser5
-nix-deploy ser5max
-nix-deploy ser8
+# Rolling deploy across all three nodes (one at a time)
+colmena apply --on @k8s --parallel 1
+
+# Or deploy a single node
+colmena apply --on ser5
 ```

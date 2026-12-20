@@ -35,6 +35,14 @@
 
   inputs = {
     catppuccin.url = "github:catppuccin/nix";
+    colmena = {
+      url = "github:zhaofengli/colmena";
+      inputs = {
+        nixpkgs.follows = "nixpkgs";
+        stable.follows = "nixpkgs";
+        systems.follows = "systems";
+      };
+    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";

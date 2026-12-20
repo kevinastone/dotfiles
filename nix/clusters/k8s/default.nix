@@ -38,24 +38,33 @@ in
     description = "Kubernetes control-plane nodes in the home cluster";
   };
 
-  config.flake.aspects.k8s-cluster.provides.node =
-    name:
-    let
-      node = config.k8sCluster.nodes.${name};
-    in
-    {
-      includes = with config.flake.aspects; [
-        (kubernetes._.control-plane {
-          inherit (node) priority;
-          inherit (cluster) vip;
-          interface = "${node.device}.${toString cluster.vlanId}";
-          nodes = backendNodes;
-        })
-        (networkd._.vlan {
-          inherit (node) device address;
-          inherit (cluster) gateway;
-          id = cluster.vlanId;
-        })
+  config = {
+    colmena.hosts = lib.mapAttrs (_: _: {
+      tags = [
+        "k8s"
+        "home"
       ];
-    };
+    }) config.k8sCluster.nodes;
+
+    flake.aspects.k8s-cluster.provides.node =
+      name:
+      let
+        node = config.k8sCluster.nodes.${name};
+      in
+      {
+        includes = with config.flake.aspects; [
+          (kubernetes._.control-plane {
+            inherit (node) priority;
+            inherit (cluster) vip;
+            interface = "${node.device}.${toString cluster.vlanId}";
+            nodes = backendNodes;
+          })
+          (networkd._.vlan {
+            inherit (node) device address;
+            inherit (cluster) gateway;
+            id = cluster.vlanId;
+          })
+        ];
+      };
+  };
 }

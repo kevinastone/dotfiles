@@ -9,6 +9,11 @@ in
     publicKey = "r995tVs36NJ9BDVobhoX+oynYCrdY+mieVR7xJt6hS4=";
   };
 
+  colmena.hosts.${hostName} = {
+    tags = [ "vpn" ];
+    targetHost = "wireguard.kevinastone.com";
+  };
+
   flake.nixosConfigurations.${hostName} = mkNixosSystem {
     inherit hostName;
     system = "x86_64-linux";
