@@ -115,6 +115,9 @@
             ExecStart = "${pkgs.kubernetes}/bin/kubelet $KUBELET_KUBECONFIG_ARGS $KUBELET_CONFIG_ARGS $KUBELET_KUBEADM_ARGS $KUBELET_EXTRA_ARGS";
             Restart = "always";
             RestartSec = 10;
+            Delegate = true;
+            KillMode = "process";
+            OOMScoreAdjust = -999;
             Slice = "system.slice";
             CPUAccounting = true;
             MemoryAccounting = true;

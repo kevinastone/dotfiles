@@ -54,6 +54,10 @@ in
       {
         includes = with config.flake.aspects; [
           (kubernetes._.control-plane {
+            inherit (cluster) vip;
+            nodeAddress = stripCidr node.address;
+          })
+          (kubernetes._.cluster-ip {
             inherit (node) priority;
             inherit (cluster) vip;
             interface = "${node.device}.${toString cluster.vlanId}";

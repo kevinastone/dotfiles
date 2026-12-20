@@ -3,14 +3,15 @@
   flake.aspects.kubernetes.provides.control-plane =
     {
       vip,
+      nodeAddress,
       frontendPort ? 16443,
-      ...
-    }@args:
+    }:
     {
       includes = [
         config.flake.aspects.kubernetes
-        (config.flake.aspects.kubernetes._.cluster-ip args)
       ];
+
+      nixos.systemd.services.kubelet.environment.KUBELET_EXTRA_ARGS = "--node-ip=${nodeAddress}";
 
       nixos.systemd.tmpfiles.rules = [
         "d /root/.kube 0700 root root -"
