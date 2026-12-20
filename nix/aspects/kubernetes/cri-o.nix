@@ -1,8 +1,11 @@
+{ config, ... }:
 {
   flake.aspects.cri-o.nixos =
     { lib, pkgs, ... }:
     {
       key = "nix/aspects/kubernetes/cri-o.nix#nixos";
+
+      nixpkgs.overlays = [ config.flake.overlays.cri-o ];
 
       # Prevent pods from falling back to CRI-O's default 10.85.0.0/16 bridge before Cilium
       # installs 05-cilium.conflist (and stop nixos-rebuild from restoring them after Cilium

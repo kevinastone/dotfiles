@@ -8,6 +8,7 @@ Declarative macOS (`nix-darwin`) and NixOS fleet configuration built with `flake
 - `nix/clusters/` — cross-host topologies and registries (`k8s`, `otlp`, `vpn`)
 - `nix/hosts/` — per-machine definitions (`m1max`, `ser5`, `ser5max`, `ser8`, `sprite`, `wireguard`, `vm-test`, `linuxcnc-test`)
 - `nix/keys/` — shared public SSH keys
+- `nix/packages/` — custom and version-pinned packages/overlays (`kubernetes`, `cri-o`)
 
 ## macOS (`nix-darwin`)
 

@@ -1,4 +1,7 @@
 { config, ... }:
+let
+  inherit (config.flake) overlays;
+in
 {
   flake.aspects.kubernetes = {
     includes = [
@@ -35,6 +38,8 @@
       in
       {
         key = "nix/aspects/kubernetes/default.nix#nixos";
+
+        nixpkgs.overlays = [ overlays.kubernetes ];
 
         # Kubernetes requires swap disabled
         swapDevices = lib.mkForce [ ];
