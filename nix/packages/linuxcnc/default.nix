@@ -27,6 +27,7 @@
   libedit,
   libtirpc,
   libusb1,
+  libx11,
   libxmu,
   libxinerama,
   tcl,
@@ -132,6 +133,7 @@ stdenv.mkDerivation rec {
     libedit
     libtirpc
     libusb1
+    libx11
     libxmu
     libxinerama
     tcl
@@ -155,6 +157,10 @@ stdenv.mkDerivation rec {
     # instead of `hal-histogram`; match the full command line with `pgrep -f`.
     substituteInPlace ../scripts/hal-histogram \
       --replace-fail 'exec pgrep $::HH(prog,short)' 'exec pgrep -f $::HH(prog,short)'
+
+    # Gremlin loads libX11 via ctypes without a library search path.
+    substituteInPlace emc/usr_intf/gremlin/gremlin.py \
+      --replace-fail "cdll.LoadLibrary('libX11.so')" "cdll.LoadLibrary('${libx11}/lib/libX11.so')"
   '';
 
   preConfigure = ''
@@ -217,16 +223,18 @@ stdenv.mkDerivation rec {
       sed -i -e '1s|^#!.*/bin/python3[^ ]*|#!${pythonEnv}/bin/python3|' "$f"
     done
 
-    # Move executables to $out/libexec/linuxcnc/<name> and wrap into $out/bin/<name>
-    # so their basenames stay intact (wrapProgram's `.foo-wrapped` breaks Tcl tools
-    # like hal-histogram that pass their basename to `pgrep`, which rejects >15 chars).
+    # Move executables to $out/.bin-wrapped/<name> and wrap into $out/bin/<name>
+    # so both their basenames (needed by hal-histogram's `pgrep`) and directory
+    # depth (needed by gmoccapy's `../share/...` lookup) stay intact.
+    mkdir -p "$out/.bin-wrapped"
     for f in "$out"/bin/*; do
       name="$(basename "$f")"
       [ -f "$f" ] && [ ! -L "$f" ] && [ -x "$f" ] && [ "$name" != "rtapi_app" ] || continue
-      mv "$f" "$out/libexec/linuxcnc/$name"
-      makeWrapper "$out/libexec/linuxcnc/$name" "$f" \
+      mv "$f" "$out/.bin-wrapped/$name"
+      makeWrapper "$out/.bin-wrapped/$name" "$f" \
         "''${gappsWrapperArgs[@]}" \
         "''${qtWrapperArgs[@]}" \
+        --set-default GDK_BACKEND x11 \
         --prefix PATH : "$out/bin:${
           lib.makeBinPath [
             pythonEnv
