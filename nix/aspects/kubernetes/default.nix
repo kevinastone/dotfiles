@@ -19,6 +19,7 @@
           conntrack-tools
           cri-o
           cri-tools
+          cryptsetup
           ethtool
           iproute2
           iptables
@@ -48,6 +49,7 @@
 
         boot.kernelModules = [
           "br_netfilter"
+          "dm_crypt"
           "iscsi_tcp"
           "overlay"
         ];
