@@ -2,6 +2,7 @@
   flake.aspects.dev.homeManager = {
     programs.antigravity-cli.permissions.allow = [
       # keep-sorted start
+      "command(awk)"
       "command(cat)"
       "command(cue)"
       "command(date)"
