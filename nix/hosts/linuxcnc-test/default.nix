@@ -26,6 +26,7 @@ in
 
     users.kstone = with config.flake.aspects; [
       # keep-sorted start
+      chrome
       home
       onepassword
       sublime
