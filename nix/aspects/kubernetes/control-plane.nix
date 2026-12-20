@@ -19,21 +19,36 @@
       ];
 
       nixos.environment.etc."kubeadm.yaml".text = ''
+        apiVersion: kubeadm.k8s.io/v1beta4
+        kind: InitConfiguration
+        localAPIEndpoint:
+          advertiseAddress: ${nodeAddress}
+        nodeRegistration:
+          taints: []
+          kubeletExtraArgs:
+            - name: node-labels
+              value: node-role.kubernetes.io/worker=
+        skipPhases:
+          - addon/kube-proxy
+        ---
         # https://github.com/prometheus-operator/kube-prometheus/blob/main/docs/kube-prometheus-on-kubeadm.md
         # https://github.com/kubernetes/kubeadm/issues/2388
-        apiVersion: kubeadm.k8s.io/v1beta3
+        apiVersion: kubeadm.k8s.io/v1beta4
         kind: ClusterConfiguration
         controlPlaneEndpoint: ${vip}:${toString frontendPort}
         controllerManager:
           extraArgs:
-            bind-address: "0.0.0.0"
+            - name: bind-address
+              value: "0.0.0.0"
         scheduler:
           extraArgs:
-            bind-address: "0.0.0.0"
+            - name: bind-address
+              value: "0.0.0.0"
         etcd:
           local:
             extraArgs:
-              listen-metrics-urls: http://0.0.0.0:2381
+              - name: listen-metrics-urls
+                value: http://0.0.0.0:2381
         apiServer:
           certSANs:
             - ${vip}

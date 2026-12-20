@@ -34,17 +34,15 @@ ssh <host> 'ip -br addr; ip route; systemctl is-active crio keepalived haproxy i
 
 ## Bootstrapping a Fresh Cluster
 
-On the first control-plane node (e.g. `ser8`), initialize the cluster using the generated `/etc/kubeadm.yaml`:
+On the first control-plane node (e.g. `ser8`), initialize the cluster using the generated `/etc/kubeadm.yaml` (which sets `advertiseAddress`, `controlPlaneEndpoint`, `taints: []`, worker label, and skips `kube-proxy`):
 
 ```sh
-sudo kubeadm init --config /etc/kubeadm.yaml --skip-phases=addon/kube-proxy
+sudo kubeadm init --config /etc/kubeadm.yaml
 ```
 
-Remove control-plane taints and apply worker labels (`/root/.kube/config` is symlinked to `/etc/kubernetes/admin.conf` automatically via `systemd.tmpfiles`):
+Allow LoadBalancer services to target the node (`/root/.kube/config` is symlinked to `/etc/kubernetes/admin.conf` automatically via `systemd.tmpfiles`):
 
 ```sh
-kubectl taint node --all node-role.kubernetes.io/control-plane-
-kubectl label node --all node-role.kubernetes.io/worker=
 kubectl label node --all node.kubernetes.io/exclude-from-external-load-balancers-
 ```
 
