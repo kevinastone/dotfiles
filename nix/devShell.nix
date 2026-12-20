@@ -19,6 +19,7 @@
           ++ [
             config.packages.nix-deploy
             config.packages.nix-provision
+            config.packages.sops-init-key
           ];
       };
     };

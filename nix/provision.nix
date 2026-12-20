@@ -17,6 +17,49 @@ in
         };
     in
     {
+      packages.sops-init-key =
+        withFishCompletion
+          (pkgs.writeShellApplication {
+            name = "sops-init-key";
+            runtimeInputs = [ pkgs.coreutils ];
+            text = ''
+              force=0
+              if [ "''${1:-}" = "--force" ] || [ "''${1:-}" = "-f" ]; then
+                force=1
+                shift
+              fi
+
+              if [ "$#" -gt 0 ]; then
+                echo "Usage: sops-init-key [--force]" >&2
+                exit 1
+              fi
+
+              key_file="''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
+              if [ -f "$key_file" ] && [ "$force" -ne 1 ]; then
+                echo "SOPS age key already exists at $key_file (use --force to overwrite)." >&2
+                exit 0
+              fi
+
+              if ! command -v op >/dev/null 2>&1; then
+                echo "1Password CLI ('op') not found on PATH." >&2
+                exit 1
+              fi
+
+              key="$(op read 'op://Personal/sops-age-key/notesPlain')"
+
+              key_dir="$(dirname "$key_file")"
+              mkdir -p "$key_dir"
+              chmod 700 "$key_dir"
+              umask 077
+              printf '%s\n' "$key" >"$key_file"
+              echo "Wrote SOPS age key to $key_file"
+            '';
+          })
+          ''
+            complete -c sops-init-key -f
+            complete -c sops-init-key -s f -l force -d "Overwrite existing key file"
+          '';
+
       packages.nix-provision =
         withFishCompletion
           (pkgs.writeShellApplication {
@@ -40,7 +83,7 @@ in
 
               key_file="''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
               if [ ! -f "$key_file" ]; then
-                echo "Missing SOPS age key: $key_file" >&2
+                echo "Missing SOPS age key: $key_file (run 'sops-init-key' to fetch from 1Password)" >&2
                 exit 1
               fi
 

@@ -90,6 +90,13 @@ nix-deploy sprite jump-sprite
 
 ### Managing Secrets (`sops`)
 
+Fetch the shared age key from 1Password (`op://Personal/sops-age-key/notesPlain`) into `~/.config/sops/age/keys.txt` (`0600`):
+
+```sh
+sops-init-key          # skip if key already exists
+sops-init-key --force  # overwrite existing key
+```
+
 All `*.sops.yaml` files are encrypted with the shared age key defined in `.sops.yaml`.
 
 ```sh
