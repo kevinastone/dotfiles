@@ -71,6 +71,7 @@ let
   );
 
   tclLibs = [
+    tclPackages.blt
     tclPackages.bwidget
     tclPackages.tclreadline
     tclPackages.tclx
@@ -149,6 +150,11 @@ stdenv.mkDerivation rec {
       --replace-fail '$(DESTDIR)/lib/linuxcnc' '$(DESTDIR)$(libdir)/linuxcnc' \
       --replace-fail '$(DESTDIR)/etc/X11/app-defaults' '$(DESTDIR)$(sysconfdir)/X11/app-defaults' \
       --replace-fail '$(DESTDIR)/usr/share/applications/' '$(DESTDIR)$(datadir)/applications/'
+
+    # nixpkgs's `wish` is a wrapper script, so /proc/<pid>/comm is `wish8.6`
+    # instead of `hal-histogram`; match the full command line with `pgrep -f`.
+    substituteInPlace ../scripts/hal-histogram \
+      --replace-fail 'exec pgrep $::HH(prog,short)' 'exec pgrep -f $::HH(prog,short)'
   '';
 
   preConfigure = ''
@@ -211,9 +217,14 @@ stdenv.mkDerivation rec {
       sed -i -e '1s|^#!.*/bin/python3[^ ]*|#!${pythonEnv}/bin/python3|' "$f"
     done
 
+    # Move executables to $out/libexec/linuxcnc/<name> and wrap into $out/bin/<name>
+    # so their basenames stay intact (wrapProgram's `.foo-wrapped` breaks Tcl tools
+    # like hal-histogram that pass their basename to `pgrep`, which rejects >15 chars).
     for f in "$out"/bin/*; do
-      [ -f "$f" ] && [ -x "$f" ] && [ "$(basename "$f")" != "rtapi_app" ] || continue
-      wrapProgram "$f" \
+      name="$(basename "$f")"
+      [ -f "$f" ] && [ ! -L "$f" ] && [ -x "$f" ] && [ "$name" != "rtapi_app" ] || continue
+      mv "$f" "$out/libexec/linuxcnc/$name"
+      makeWrapper "$out/libexec/linuxcnc/$name" "$f" \
         "''${gappsWrapperArgs[@]}" \
         "''${qtWrapperArgs[@]}" \
         --prefix PATH : "$out/bin:${
