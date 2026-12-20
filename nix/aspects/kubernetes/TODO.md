@@ -2,69 +2,44 @@
 
 Ideas collected while migrating `ser5`, `ser5max`, and `ser8` to NixOS and reviewing `naktis-labs/skal`.
 
-## 1. Kubelet Hardening & Explicit `--node-ip`
+## Completed
 
-**Current state:** `systemd.services.kubelet` in [default.nix](default.nix) does not set `Delegate`, `KillMode`, `OOMScoreAdjust`, or `--node-ip`.
+- [x] **1. Kubelet Hardening & Explicit `--node-ip`** (`kpquvywo`)
+  - Set `Delegate = true`, `KillMode = "process"`, and `OOMScoreAdjust = -999` on `systemd.services.kubelet` in [default.nix](default.nix).
+  - Pass `--node-ip=${nodeAddress}` via `KUBELET_EXTRA_ARGS` in [control-plane.nix](control-plane.nix) so dual-NIC hosts (`enp1s0` vs `enp1s0.120`) always bind their VLAN 120 IP.
+  - Made `cluster-ip` a sibling include in [../../clusters/k8s/default.nix](../../clusters/k8s/default.nix) to avoid `@args` / `removeAttrs`.
+- [x] **2. Declarative `kubeadm` v1beta4 Config** (`lvtkmqvr`)
+  - Upgraded `/etc/kubeadm.yaml` in [control-plane.nix](control-plane.nix) to `kubeadm.k8s.io/v1beta4` with `InitConfiguration` (`advertiseAddress`, `taints: []`, `node-labels`, `skipPhases: ["addon/kube-proxy"]`) and `ClusterConfiguration` (`controlPlaneEndpoint: 192.168.120.3:16443`, v1beta4 `extraArgs`).
+- [x] **3. Graceful Node Shutdown (`systemd-logind`)** (`supqzpkv`)
+  - Enabled `services.logind` with `InhibitDelayMaxSec = 65` and ordered `kubelet` after `systemd-logind.service` in [default.nix](default.nix).
+  - Added `KubeletConfiguration` (`shutdownGracePeriod: 60s`, `shutdownGracePeriodCriticalPods: 30s`) to `/etc/kubeadm.yaml` in [control-plane.nix](control-plane.nix).
 
-**Proposed:**
+## Deferred
 
-- Set `Delegate = true`, `KillMode = "process"`, and `OOMScoreAdjust = -999` on `systemd.services.kubelet`.
-- Pass `--node-ip=${nodeAddress}` (from `k8sCluster.nodes.${hostName}.address`) so dual-NIC hosts (`enp1s0` vs `enp1s0.120`) never pick the wrong interface.
+### 4. Kubernetes Version Pinning
 
-**Value / Risk:** High value, low risk. Especially important so restarting `kubelet` during `colmena apply` doesn't kill running pods.
+**Current state:** `pkgs.kubernetes` and `pkgs.cri-o` track `nixpkgs-unstable` (`1.37.4` / `1.37.5`).
 
-## 2. Declarative `kubeadm` v1beta4 Config (`InitConfiguration` + `JoinConfiguration`)
+**Decision:** Deferred until we evaluate and gain confidence in a third-party versioned Kubernetes package flake (e.g. `Zariel/kubernetes.nix` providing `pkgs.kubernetes_1_37` / `1_38`).
 
-**Current state:** [control-plane.nix](control-plane.nix) only renders a `v1beta3` `ClusterConfiguration`. Operators still pass `--apiserver-advertise-address`, `--skip-phases=addon/kube-proxy`, and run manual `kubectl taint` / `kubectl label` commands.
+## Planned
 
-**Proposed:**
+### 5. SOPS-Backed Cluster PKI + Static Join Token + Local Helper
 
-- Upgrade `/etc/kubeadm.yaml` to `kubeadm.k8s.io/v1beta4`.
-- Include `InitConfiguration` with:
-  - `localAPIEndpoint.advertiseAddress = nodeAddress`
-  - `nodeRegistration.taints = [ ]`
-  - `nodeRegistration.kubeletExtraArgs` for `node-labels` (`node-role.kubernetes.io/worker=""`)
-  - `skipPhases = [ "addon/kube-proxy" ]`
-- Keep `controlPlaneEndpoint = "${vip}:${toString frontendPort}"` (`192.168.120.3:16443`) in `ClusterConfiguration`.
-- *(Note: `node.kubernetes.io/exclude-from-external-load-balancers-` still needs a post-join `kubectl label` or `ExecStartPost`.)*
+**Current state:** `kubeadm init` / `kubeadm join`, cert uploads, etcd member removal, and removing `node.kubernetes.io/exclude-from-external-load-balancers-` are run manually (see [../../clusters/k8s/README.md](../../clusters/k8s/README.md)).
 
-**Value / Risk:** High value, low risk. Eliminates most manual flags on fresh bootstrap and re-joins.
+**Plan:**
 
-## 3. Graceful Node Shutdown (`systemd-logind`)
+- **Cluster PKI in `sops-nix`:** Store the 4 long-lived trust roots in `*.sops.yaml` (10-year CAs + non-expiring SA key; `kubeadm` continues managing all 1-year leaf certs per node) and provision them to `/etc/kubernetes/pki/`:
+  - `ca.{crt,key}`
+  - `front-proxy-ca.{crt,key}`
+  - `etcd/ca.{crt,key}`
+  - `sa.{pub,key}`
+  - *(For the existing live cluster, export the current 4 pairs once into `*.sops.yaml` rather than generating new ones.)*
+- **Static `--ttl 0` bootstrap token in `sops-nix`:** Render a `v1beta4` `JoinConfiguration` via `sops.templates."kubeadm-join.yaml"` (with `192.168.120.3:16443`, `advertiseAddress`, `taints: []`, and `node-role.kubernetes.io/worker=`) so joining never needs `upload-certs` or `--certificate-key`.
+- **Explicit local devShell helper (`k8s-init` / `k8s-join`):** Drive `kubeadm init` / `kubeadm join` and post-join `kubectl label` (`exclude-from-external-load-balancers-`) explicitly from the workstation rather than via a headless boot-time systemd unit — eliminates split-brain risk while keeping joins to a single command.
 
-**Current state:** Not explicitly configured; `kubelet` falls back to default/runtime behavior on shutdown.
-
-**Proposed:**
-
-- Enable `services.logind` and set `services.logind.settings.Login.InhibitDelayMaxSec` declaratively (e.g. `65`s for a `60`s kubelet budget).
-- Configure `shutdownGracePeriod` and `shutdownGracePeriodCriticalPods` in `kubelet` config (e.g. `60s` / `30s`) so `colmena` / host reboots drain pods cleanly.
-
-**Value / Risk:** Medium-high value, low risk.
-
-## 4. Kubernetes Version Pinning & Identity Guard
-
-**Current state:** `pkgs.kubernetes` and `pkgs.cri-o` track `nixpkgs-unstable` directly (`1.37.4` / `1.37.5`). A `nix flake update` can jump a minor version before `kubeadm upgrade` is run.
-
-**Options:**
-
-- **A. Separate pinned `nixpkgs-k8s` input:** Pin a `nixpkgs` revision strictly for `pkgs.kubernetes` (and optionally `pkgs.cri-o`). Keeps `cache.nixos.org` hits with zero third-party inputs.
-- **B. Third-party versioned flake (e.g. `Zariel/kubernetes.nix`):** Provides `pkgs.kubernetes_1_37` / `1_38`. Worth evaluating only if it fetches prebuilt upstream binaries or has a binary cache, and note `cri-o` still tracks `nixpkgs` separately.
-- **C. `identity.json` drift guard (from `skal`):** Write a small JSON file recording `nodeName`, `nodeAddress`, and `kubernetesVersion` and assert/check against it on activation to catch accidental minor-version jumps.
-
-**Value / Risk:** High value for avoiding unintended `1.37` → `1.38` jumps.
-
-## 5. Automated `kubeadm` Bootstrap / Join (`skal-bootstrap` pattern)
-
-**Current state:** `kubeadm init` / `kubeadm join` and post-join `kubectl label` are run manually (documented in [../../clusters/k8s/README.md](../../clusters/k8s/README.md)).
-
-**Proposed options:**
-
-- **A. Semi-automated (helper script):** Wrap certificate upload, token creation, `kubeadm join`, and post-join `kubectl` labels into a single CLI helper in the devShell (no long-lived bootstrap secrets in SOPS).
-- **B. Fully automated (`systemd.services.kubeadm-bootstrap`):** Oneshot unit guarded by `ConditionPathExists = "!/etc/kubernetes/kubelet.conf"` that runs `kubeadm init` / `kubeadm join` using a SOPS-encrypted token + cert key, plus a `post-join` unit that removes `exclude-from-external-load-balancers`.
-
-**Value / Risk:** Medium value; Option A avoids managing rotating bootstrap tokens in SOPS, while Option B enables zero-touch rebuilds.
-
-## 6. Intentionally Skipped (from `skal`)
+## Intentionally Skipped (from `skal`)
 
 - **Replacing `cri-o` with `containerd` + `nix-snapshotter`:** Adds runtime/image complexity without a current need; `cri-o 1.37.5` is working cleanly.
 - **Single-node control plane model:** Our 3-node HA Keepalived + HAProxy setup is already stronger for this cluster.
