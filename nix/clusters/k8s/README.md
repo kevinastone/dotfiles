@@ -40,12 +40,9 @@ On the first control-plane node (e.g. `ser8`), initialize the cluster using the 
 sudo kubeadm init --config /etc/kubeadm.yaml --skip-phases=addon/kube-proxy
 ```
 
-Link `admin.conf` for `root` and remove control-plane taints / apply worker labels:
+Remove control-plane taints and apply worker labels (`/root/.kube/config` is symlinked to `/etc/kubernetes/admin.conf` automatically via `systemd.tmpfiles`):
 
 ```sh
-sudo mkdir -p /root/.kube
-sudo ln -sf /etc/kubernetes/admin.conf /root/.kube/config
-
 kubectl taint node --all node-role.kubernetes.io/control-plane-
 kubectl label node --all node-role.kubernetes.io/worker=
 kubectl label node --all node.kubernetes.io/exclude-from-external-load-balancers-

@@ -12,6 +12,11 @@
         (config.flake.aspects.kubernetes._.cluster-ip args)
       ];
 
+      nixos.systemd.tmpfiles.rules = [
+        "d /root/.kube 0700 root root -"
+        "L+ /root/.kube/config - - - - /etc/kubernetes/admin.conf"
+      ];
+
       nixos.environment.etc."kubeadm.yaml".text = ''
         # https://github.com/prometheus-operator/kube-prometheus/blob/main/docs/kube-prometheus-on-kubeadm.md
         # https://github.com/kubernetes/kubeadm/issues/2388
