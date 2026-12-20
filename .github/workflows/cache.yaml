@@ -33,6 +33,7 @@ jobs:
         run: echo "matrix=$(nix eval --json .#legacyPackages.x86_64-linux.cacheMatrix)" >> "$GITHUB_OUTPUT"
 
   build:
+    name: ${{ matrix.pkg }} (${{ matrix.system }})
     needs: discover
     if: ${{ fromJSON(needs.discover.outputs.matrix).include[0] != null }}
     runs-on: ${{ matrix.os }}
