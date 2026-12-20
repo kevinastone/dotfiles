@@ -1,54 +1,78 @@
 { config, lib, ... }:
 let
-  vpn = {
-    endpoint = "wireguard.kevinastone.com:51820";
-    subnet = "10.200.31.0/24";
-    listenPort = 51820;
-    serverName = "wireguard";
-  };
-
-  server = config.vpn.peers.${vpn.serverName};
+  cfg = config.vpn;
+  endpoint = "${cfg.host}:${toString cfg.listenPort}";
+  server = cfg.peers.${cfg.serverName};
 
   clientPeers = map (entry: {
     PublicKey = entry.value.publicKey;
     AllowedIPs = [ "${entry.value.address}/32" ];
-  }) (lib.attrsToList (lib.filterAttrs (name: _: name != vpn.serverName) config.vpn.peers));
+  }) (lib.attrsToList (lib.filterAttrs (name: _: name != cfg.serverName) cfg.peers));
 in
 {
-  options.vpn.peers = lib.mkOption {
-    type = lib.types.attrsOf (
-      lib.types.submodule {
-        options = {
-          address = lib.mkOption {
-            type = lib.types.str;
-            description = "WireGuard IPv4 address without CIDR (e.g. 10.200.31.12)";
+  options.vpn = {
+    host = lib.mkOption {
+      type = lib.types.str;
+      default = "wireguard.kevinastone.com";
+      description = "Public DNS hostname of the WireGuard hub";
+    };
+
+    listenPort = lib.mkOption {
+      type = lib.types.port;
+      default = 51820;
+      description = "UDP listen port of the WireGuard hub";
+    };
+
+    subnet = lib.mkOption {
+      type = lib.types.str;
+      default = "10.200.31.0/24";
+      description = "WireGuard IPv4 mesh CIDR";
+    };
+
+    serverName = lib.mkOption {
+      type = lib.types.str;
+      default = "wireguard";
+      description = "Host name of the WireGuard hub in vpn.peers";
+    };
+
+    peers = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            address = lib.mkOption {
+              type = lib.types.str;
+              description = "WireGuard IPv4 address without CIDR (e.g. 10.200.31.12)";
+            };
+            publicKey = lib.mkOption {
+              type = lib.types.str;
+              description = "WireGuard public key for this peer";
+            };
           };
-          publicKey = lib.mkOption {
-            type = lib.types.str;
-            description = "WireGuard public key for this peer";
-          };
-        };
-      }
-    );
-    default = { };
-    description = "WireGuard peers participating in the VPN mesh";
+        }
+      );
+      default = { };
+      description = "WireGuard peers participating in the VPN mesh";
+    };
   };
 
   config = {
+    deploy.targetHosts = lib.optionalAttrs (cfg.peers ? ${cfg.serverName}) {
+      ${cfg.serverName} = lib.mkDefault cfg.host;
+    };
+
     flake.aspects.vpn.provides = {
       client =
         { name, sopsFile }:
         let
-          peer = config.vpn.peers.${name};
+          peer = cfg.peers.${name};
         in
         {
           includes = [
             (config.flake.aspects.wireguard._.client {
-              inherit sopsFile;
+              inherit endpoint sopsFile;
               inherit (server) publicKey;
-              inherit (vpn) endpoint;
               address = "${peer.address}/24";
-              allowedIPs = vpn.subnet;
+              allowedIPs = cfg.subnet;
             })
           ];
         };
@@ -59,7 +83,7 @@ in
           includes = [
             (config.flake.aspects.wireguard._.server {
               inherit sopsFile;
-              inherit (vpn) listenPort;
+              inherit (cfg) listenPort;
               address = "${server.address}/24";
               peers = clientPeers;
             })

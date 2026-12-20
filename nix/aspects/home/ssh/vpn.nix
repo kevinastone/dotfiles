@@ -1,30 +1,31 @@
+{ config, ... }:
+let
+  inherit (config) vpn;
+in
 {
   flake.aspects.home.homeManager =
     { lib, ... }:
     let
-      mkJumps = attrs: lib.mapAttrs' mkJump attrs;
-      mkJump = host: ip: {
+      clientPeers = lib.filterAttrs (name: _: name != vpn.serverName) vpn.peers;
+      jumps = lib.mapAttrs' (host: peer: {
         name = "jump-${host}";
         value = {
-          ProxyJump = "wireguard.kevinastone.com";
-          HostName = ip;
+          ProxyJump = vpn.host;
+          HostName = peer.address;
           ForwardAgent = true;
         };
-      };
+      }) clientPeers;
     in
     {
       programs.ssh.settings = {
-        "wireguard" = {
-          HostName = "wireguard.kevinastone.com";
+        ${vpn.serverName} = {
+          HostName = vpn.host;
           ForwardAgent = true;
         };
-        "wireguard.kevinastone.com" = {
+        ${vpn.host} = {
           ForwardAgent = true;
         };
       }
-      // mkJumps {
-        sprite = "10.200.31.10";
-        ser8 = "10.200.31.12";
-      };
+      // jumps;
     };
 }
