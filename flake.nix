@@ -15,7 +15,6 @@
         (inputs.import-tree ./nix/aspects)
         (inputs.import-tree ./nix/clusters)
         (inputs.import-tree ./nix/hosts)
-        (inputs.import-tree ./nix/packages)
       ];
 
       systems = import inputs.systems;
