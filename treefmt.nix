@@ -13,7 +13,7 @@
     { pkgs, ... }:
     {
       treefmt = {
-        projectRootFile = ".git/config";
+        projectRootFile = "flake.nix";
 
         programs.fish_indent.enable = true;
         # programs.shellcheck.enable = true;

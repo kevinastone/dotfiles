@@ -1,40 +1,20 @@
+{ lib, ... }:
+let
+  inherit (import ../../_lib.nix { inherit lib; }) writeNuBin;
+in
 {
   flake.aspects.media.homeManager =
     { pkgs, ... }:
-    let
-      writeNuBin =
-        {
-          name ? pkgs.lib.removeSuffix ".nu" (baseNameOf script),
-          script,
-          runtimeInputs ? [ ],
-        }:
-        let
-          writer = pkgs.writers.makeScriptWriter (
-            {
-              interpreter = "${pkgs.nushell}/bin/nu";
-            }
-            // (pkgs.lib.optionalAttrs (runtimeInputs != [ ]) {
-              makeWrapperArgs = [
-                "--prefix"
-                "PATH"
-                ":"
-                (pkgs.lib.makeBinPath runtimeInputs)
-              ];
-            })
-          );
-        in
-        writer "/bin/${name}" (builtins.readFile script);
-    in
     {
       home.packages = with pkgs; [
-        (writeNuBin {
+        (writeNuBin pkgs {
           script = ./title-rename.nu;
           runtimeInputs = [ ffmpeg ];
         })
-        (writeNuBin {
+        (writeNuBin pkgs {
           script = ./prefix-rename.nu;
         })
-        (writeNuBin {
+        (writeNuBin pkgs {
           script = ./unnest-video-file.nu;
           runtimeInputs = [ gum ];
         })
