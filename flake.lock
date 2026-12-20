@@ -292,6 +292,22 @@
         "type": "github"
       }
     },
+    "nixos-lima": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797565499,
+        "narHash": "sha256-lGl7tOl5oQa3Z3LQ8qCl9fc3255c2Cjx+nL4ZAzEJAE=",
+        "owner": "nixos-lima",
+        "repo": "nixos-lima",
+        "rev": "d8e5eea0ae5463fe80c3f7b0435574c9c1980527",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nixos-lima",
+        "repo": "nixos-lima",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796090349,
@@ -395,6 +411,7 @@
         "nix-darwin": "nix-darwin",
         "nix-homebrew": "nix-homebrew",
         "nix-index-database": "nix-index-database",
+        "nixos-lima": "nixos-lima",
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "onepassword-shell-plugins": "onepassword-shell-plugins",

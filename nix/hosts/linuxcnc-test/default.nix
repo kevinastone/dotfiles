@@ -10,9 +10,8 @@ in
 
     aspects = with config.flake.aspects; [
       # keep-sorted start
-      (disko._.single-disk "/dev/vda")
       bluetooth
-      hardware._.virtio
+      hardware._.lima
       linuxcnc
       networkd
       # keep-sorted end

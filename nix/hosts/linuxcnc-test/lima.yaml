@@ -1,11 +1,9 @@
-# Disposable ARM64 Debian 13 VM (QEMU + UEFI) for developing/testing NixOS LinuxCNC.
+# Disposable ARM64 NixOS VM (nixos-lima + QEMU/VNC) for developing/testing LinuxCNC.
 # Usage:
 #   limactl start --name=linuxcnc-test nix/hosts/linuxcnc-test/lima.yaml
-#   nix-provision linuxcnc-test root@127.0.0.1 --ssh-port 60023 --post-kexec-ssh-port 60023 --ssh-option IdentityFile="$LIMA_HOME/_config/user"
-#   ssh -p 60023 kstone@127.0.0.1
+#   NIX_SSHOPTS="-F ~/.local/share/lima/linuxcnc-test/ssh.config" nix-deploy linuxcnc-test lima-linuxcnc-test
+#   open "vnc://:$(cat ~/.local/share/lima/linuxcnc-test/vncpassword)@127.0.0.1:5900"
 #   limactl delete -f linuxcnc-test
-#
-# Set `video.display: cocoa` below to open a graphical QEMU window for XFCE/AXIS.
 
 vmType: qemu
 arch: aarch64
@@ -15,27 +13,25 @@ memory: 8GiB
 disk: 40GiB
 
 images:
-  - location: https://cloud.debian.org/images/cloud/trixie/latest/debian-13-genericcloud-arm64.qcow2
+  - location: https://github.com/nixos-lima/nixos-lima/releases/download/v0.2.2/nixos-lima-v0.2.2-aarch64.qcow2
     arch: aarch64
+    digest: sha512:bfcb703cdbad28cfd27438dc009408a859f3c4f575d3598d9627ea712c66128e0fa015de2010ce42bb724abc49f45029a4fc81891fb1a04c567378a6fdf31903
 
 ssh:
   localPort: 60023
 
 video:
-  display: none
+  display: vnc
 
 mounts: []
+
+portForwards:
+  # Prevent Lima from intercepting host DHCP packets (nixos-lima#50)
+  - proto: udp
+    guestPort: 68
+    guestIP: 0.0.0.0
+    ignore: true
 
 containerd:
   system: false
   user: false
-
-# Authorize Lima's SSH key for root so nixos-anywhere can connect as root@127.0.0.1
-provision:
-  - mode: system
-    script: |
-      #!/bin/bash
-      set -euo pipefail
-      install -d -m 700 /root/.ssh
-      cat /home/*/.ssh/authorized_keys > /root/.ssh/authorized_keys
-      chmod 600 /root/.ssh/authorized_keys
