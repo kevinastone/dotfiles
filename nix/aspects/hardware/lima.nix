@@ -25,17 +25,28 @@
       users.mutableUsers = true;
 
       # Lima creates the guest user with the macOS UID (501), which is below
-      # NixOS's default `uid >= 1000` check in lightdm-autologin PAM.
-      security.pam.services.lightdm-autologin =
-        lib.mkIf config.services.xserver.displayManager.lightdm.enable
-          {
-            rules.auth.lightdm-normal-user.args = lib.mkForce [
-              "uid"
-              ">="
-              "500"
-              "quiet"
-            ];
-          };
+      # NixOS's default `uid >= 1000` check in display-manager autologin PAM.
+      security.pam.services = {
+        lightdm-autologin = lib.mkIf config.services.xserver.displayManager.lightdm.enable {
+          rules.auth.lightdm-normal-user.args = lib.mkForce [
+            "uid"
+            ">="
+            "500"
+            "quiet"
+          ];
+        };
+        sddm-autologin = lib.mkIf config.services.displayManager.sddm.enable {
+          rules.auth.sddm-autologin-user.args = lib.mkForce [
+            "uid"
+            ">="
+            "500"
+            "quiet"
+          ];
+        };
+      };
+
+      services.displayManager.sddm.settings.Users.MinimumUid =
+        lib.mkIf config.services.displayManager.sddm.enable 500;
 
       # lima-init creates /etc/ssh/authorized_keys.d with mode 0700 (blocking sshd
       # from reading /etc/ssh/authorized_keys.d/<user> as the user) and writes Lima's

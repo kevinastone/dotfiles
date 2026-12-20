@@ -28,8 +28,8 @@ withLima { inherit config hostName; } {
       chrome
       home
       onepassword
+      plasma._.autologin
       sublime
-      xfce4._.autologin
       # keep-sorted end
     ];
   };
