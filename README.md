@@ -153,7 +153,7 @@ sudo nix-store --verify --check-contents --repair
 ## Development
 
 ```sh
-# Format all files (nixfmt, deadnix, statix, shfmt, yamlfmt, mdformat, actionlint, keep-sorted)
+# Format all files (nixfmt, deadnix, statix, shfmt, yamlfmt, mdformat, action-validator, ghalint, keep-sorted)
 nix fmt
 
 # Run flake checks (formatting, flake.nix sync, SOPS encryption, disko, host evals)

@@ -15,7 +15,7 @@ let
     }
     {
       system = "aarch64-linux";
-      os = "ubuntu-24.04-arm";
+      os = "ubuntu-26.04-arm";
     }
   ];
 in

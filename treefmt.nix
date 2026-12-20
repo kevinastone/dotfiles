@@ -18,9 +18,6 @@
         programs.fish_indent.enable = true;
         # programs.shellcheck.enable = true;
 
-        # GitHub Actions linter
-        programs.actionlint.enable = true;
-
         # Shell formatting
         programs.shfmt = {
           enable = true;
@@ -63,6 +60,30 @@
           nufmt = {
             command = "${pkgs.nufmt}/bin/nufmt";
             includes = [ "*.nu" ];
+          };
+          action-validator = {
+            command = pkgs.lib.getExe pkgs.action-validator;
+            includes = [
+              ".github/workflows/*.yml"
+              ".github/workflows/*.yaml"
+              ".github/actions/**/*.yml"
+              ".github/actions/**/*.yaml"
+            ];
+            priority = 1;
+          };
+          ghalint = {
+            command = "${pkgs.writeShellScript "ghalint-check" ''
+              set -euo pipefail
+              ${pkgs.lib.getExe pkgs.ghalint} run
+              ${pkgs.lib.getExe pkgs.ghalint} run-action
+            ''}";
+            includes = [
+              ".github/workflows/*.yml"
+              ".github/workflows/*.yaml"
+              ".github/actions/**/*.yml"
+              ".github/actions/**/*.yaml"
+            ];
+            priority = 1;
           };
         };
       };

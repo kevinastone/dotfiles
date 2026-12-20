@@ -14,14 +14,16 @@ jobs:
       pull-requests: write
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Free disk space
         continue-on-error: true
         run: |
           sudo rm -rf /Applications/Xcode*
           sudo rm -rf /Library/Developer/CoreSimulator/Profiles/Runtimes/*
       - name: Install Nix
-        uses: cachix/install-nix-action@v32
+        uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
         with:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
@@ -86,7 +88,7 @@ jobs:
 
       - name: Create Pull Request
         if: steps.update.outcome == 'success' && steps.build.outcome == 'success'
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8
         with:
           commit-message: "chore(flake): update inputs"
           title: "chore(flake): update inputs"
