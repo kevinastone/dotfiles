@@ -1,7 +1,7 @@
 { lib }:
 {
-  # Pin a nixpkgs package by version + src hash, exporting both
-  # flake.overlays.<name> and perSystem.packages.<name> (when supported by hostPlatform).
+  # Pin a nixpkgs package by version + src hash, exporting flake.overlays.<name>,
+  # perSystem.packages.<name>, and perSystem.cachePackages.<name> (when supported by hostPlatform).
   mkPinnedPackage =
     {
       name,
@@ -27,11 +27,13 @@
         { pkgs, ... }:
         let
           pkg = (pkgs.extend overlay).${name};
-        in
-        {
-          packages = lib.optionalAttrs (lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) {
+          exported = lib.optionalAttrs (lib.meta.availableOn pkgs.stdenv.hostPlatform pkg) {
             ${name} = pkg;
           };
+        in
+        {
+          packages = exported;
+          cachePackages = exported;
         };
     };
 }

@@ -11,16 +11,30 @@ on:
   workflow_dispatch:
 
 jobs:
-  build:
+  discover:
     if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: cachix/install-nix-action@v31
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            accept-flake-config = true
+      - id: matrix
+        run: echo "matrix=$(nix eval --json .#legacyPackages.x86_64-linux.cacheMatrix)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: discover
+    if: ${{ fromJSON(needs.discover.outputs.matrix).include[0] != null }}
     runs-on: ${{ matrix.os }}
     strategy:
-      matrix:
-        include:
-          - system: x86_64-linux
-            os: ubuntu-latest
-          - system: aarch64-linux
-            os: ubuntu-24.04-arm
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.discover.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -34,4 +48,4 @@ jobs:
         with:
           name: kevinastone
           authToken: "${{ secrets.CACHIX_AUTH_TOKEN }}"
-      - run: nix build --no-link .#legacyPackages.${{ matrix.system }}.cache
+      - run: nix build --no-link .#legacyPackages.${{ matrix.system }}.cache.${{ matrix.pkg }}
