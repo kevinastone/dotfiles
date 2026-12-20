@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.k8sCluster) vip;
+in
 {
   flake.aspects.home.homeManager =
     { lib, ... }:
@@ -5,6 +9,6 @@
       sshLib = import ./_lib.nix { inherit lib; };
     in
     {
-      programs.ssh.settings."192.168.120.3" = sshLib.ignoreHostKeys;
+      programs.ssh.settings.${vip} = sshLib.ignoreHostKeys;
     };
 }
