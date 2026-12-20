@@ -18,6 +18,33 @@ in
         name: cfg: lib.nameValuePair "disko-${name}" cfg.config.system.build.diskoScript
       ) (lib.filterAttrs (_: cfg: (cfg.config.disko.devices.disk or { }) != { }) nixosHosts);
 
+      # Force full evaluation of nixosConfigurations (assertions, systemd units, Home Manager,
+      # and non-disko hosts like Lima VMs) without building entire OS closures in CI.
+      nixosEvalChecks = lib.mapAttrs' (
+        name: cfg:
+        lib.nameValuePair "eval-nixos-${name}" (
+          pkgs.runCommand "eval-nixos-${name}" { } ''
+            echo ${lib.escapeShellArg (builtins.unsafeDiscardStringContext cfg.config.system.build.toplevel.drvPath)} > "$out"
+          ''
+        )
+      ) nixosHosts;
+
+      colmenaHostNames = builtins.attrNames (lib.intersectAttrs (config.colmena.hosts or { }) nixosHosts);
+
+      colmenaChecks = lib.optionalAttrs (colmenaHostNames != [ ]) {
+        eval-colmena = pkgs.runCommand "eval-colmena" { } ''
+          ${lib.concatMapStringsSep "\n" (
+            name:
+            let
+              node = config.flake.colmenaHive.nodes.${name};
+              drv = builtins.unsafeDiscardStringContext node.config.system.build.toplevel.drvPath;
+              target = toString node.config.deployment.targetHost;
+            in
+            "echo ${lib.escapeShellArg "${name}:${target}:${drv}"} >> \"$out\""
+          ) colmenaHostNames}
+        '';
+      };
+
       # Force full evaluation of darwinConfigurations without building the entire OS closure in CI
       darwinChecks = lib.mapAttrs' (
         name: cfg:
@@ -41,6 +68,8 @@ in
     {
       checks =
         diskoChecks
+        // nixosEvalChecks
+        // colmenaChecks
         // darwinChecks
         // {
           sops-encrypted = sopsCheck;
