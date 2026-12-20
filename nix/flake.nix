@@ -5,6 +5,7 @@
     ./checks.nix
     ./colmena.nix
     ./devShell.nix
+    ./hosts.nix
     ./packages
     ./provision.nix
     # keep-sorted end

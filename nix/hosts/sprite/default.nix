@@ -1,6 +1,5 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
   hostName = "sprite";
 in
 {
@@ -11,8 +10,7 @@ in
 
   colmena.hosts.${hostName}.tags = [ "parents" ];
 
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+  hosts.nixos.${hostName} = {
     system = "x86_64-linux";
 
     aspects = with config.flake.aspects; [

@@ -1,9 +1,6 @@
-{ config, inputs, ... }:
-let
-  inherit (import ./_lib.nix { inherit inputs; }) mkDarwinSystem;
-in
+{ config, ... }:
 {
-  flake.darwinConfigurations."M1Max" = mkDarwinSystem {
+  hosts.darwin.M1Max = {
     system = "aarch64-darwin";
     users.kstone = with config.flake.aspects; [
       # keep-sorted start

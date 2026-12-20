@@ -59,7 +59,6 @@ let
     {
       includes = [
         config.flake.aspects.bluetooth
-        config.flake.aspects.home
         config.flake.aspects.pipewire
         (config.flake.aspects.cage._.run {
           inherit user;
