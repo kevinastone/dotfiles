@@ -13,10 +13,11 @@ let
     deployment = lib.filterAttrs (_: v: v != null) {
       inherit (meta)
         tags
-        targetHost
         targetUser
         buildOnTarget
         ;
+      targetHost =
+        if meta.targetHost != null then meta.targetHost else config.deploy.targetHosts.${name} or null;
     };
   };
 in

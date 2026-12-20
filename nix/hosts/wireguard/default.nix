@@ -9,9 +9,10 @@ in
     publicKey = "r995tVs36NJ9BDVobhoX+oynYCrdY+mieVR7xJt6hS4=";
   };
 
+  deploy.targetHosts.${hostName} = "wireguard.kevinastone.com";
+
   colmena.hosts.${hostName} = {
     tags = [ "vpn" ];
-    targetHost = "wireguard.kevinastone.com";
   };
 
   flake.nixosConfigurations.${hostName} = mkNixosSystem {

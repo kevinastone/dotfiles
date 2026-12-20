@@ -13,8 +13,7 @@ limactl start --name=linuxcnc-test nix/hosts/linuxcnc-test/lima.yaml
 Deploy the `linuxcnc-test` NixOS configuration onto the VM:
 
 ```sh
-NIX_SSHOPTS="-F ~/.local/share/lima/linuxcnc-test/ssh.config" \
-  nix-deploy linuxcnc-test lima-linuxcnc-test
+nix-deploy linuxcnc-test
 ```
 
 Reboot once after the initial deploy so the new kernel parameters (`preempt=full threadirqs`) and LightDM autologin take effect:
@@ -73,8 +72,7 @@ limactl stop linuxcnc-test
 limactl start linuxcnc-test
 
 # Incremental NixOS updates
-NIX_SSHOPTS="-F ~/.local/share/lima/linuxcnc-test/ssh.config" \
-  nix-deploy linuxcnc-test lima-linuxcnc-test
+nix-deploy linuxcnc-test
 
 # Tear down completely
 limactl delete -f linuxcnc-test

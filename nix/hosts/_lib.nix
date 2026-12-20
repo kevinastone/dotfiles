@@ -100,4 +100,18 @@ in
           ../nixos
         ];
     };
+
+  # Wrap a host module to run as a nixos-lima VM (adds hardware._.lima and deploy.targetHosts).
+  withLima =
+    { config, hostName }:
+    hostModule:
+    hostModule
+    // {
+      deploy.targetHosts.${hostName} = "lima-${hostName}";
+      flake.nixosConfigurations.${hostName} =
+        hostModule.flake.nixosConfigurations.${hostName}.extendModules
+          {
+            modules = resolveClass "nixos" [ config.flake.aspects.hardware._.lima ];
+          };
+    };
 }

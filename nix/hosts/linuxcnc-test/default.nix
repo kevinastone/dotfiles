@@ -1,9 +1,9 @@
 { config, inputs, ... }:
 let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
+  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem withLima;
   hostName = "linuxcnc-test";
 in
-{
+withLima { inherit config hostName; } {
   flake.nixosConfigurations.${hostName} = mkNixosSystem {
     inherit hostName;
     system = "aarch64-linux";
@@ -11,7 +11,6 @@ in
     aspects = with config.flake.aspects; [
       # keep-sorted start
       bluetooth
-      hardware._.lima
       linuxcnc
       networkd
       # keep-sorted end

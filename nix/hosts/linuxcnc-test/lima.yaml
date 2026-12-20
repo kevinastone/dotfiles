@@ -1,7 +1,7 @@
 # Disposable ARM64 NixOS VM (nixos-lima + QEMU/VNC) for developing/testing LinuxCNC.
 # Usage:
 #   limactl start --name=linuxcnc-test nix/hosts/linuxcnc-test/lima.yaml
-#   NIX_SSHOPTS="-F ~/.local/share/lima/linuxcnc-test/ssh.config" nix-deploy linuxcnc-test lima-linuxcnc-test
+#   nix-deploy linuxcnc-test
 #   open "vnc://:$(cat ~/.local/share/lima/linuxcnc-test/vncpassword)@127.0.0.1:5900"
 #   limactl delete -f linuxcnc-test
 

@@ -1,9 +1,26 @@
 { config, lib, ... }:
 let
   hosts = lib.concatStringsSep " " (builtins.attrNames (config.flake.nixosConfigurations or { }));
+
+  resolveTarget = ''
+    case "$host" in
+    ${lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (
+        name: target: "  ${lib.escapeShellArg name}) target=${lib.escapeShellArg target} ;;"
+      ) config.deploy.targetHosts
+    )}
+      *) target="$host" ;;
+    esac
+  '';
 in
 {
-  perSystem =
+  options.deploy.targetHosts = lib.mkOption {
+    type = lib.types.attrsOf lib.types.str;
+    default = { };
+    description = "SSH target hostname overrides (hostName -> SSH host/IP) shared by nix-deploy, nix-provision, and colmena";
+  };
+
+  config.perSystem =
     { pkgs, ... }:
     let
       withFishCompletion =
@@ -78,7 +95,7 @@ in
                 target="$1"
                 shift
               else
-                target="$host"
+                ${resolveTarget}
               fi
 
               key_file="''${SOPS_AGE_KEY_FILE:-$HOME/.config/sops/age/keys.txt}"
@@ -133,7 +150,7 @@ in
                 target="$1"
                 shift
               else
-                target="$host"
+                ${resolveTarget}
               fi
 
               exec nixos-rebuild switch \

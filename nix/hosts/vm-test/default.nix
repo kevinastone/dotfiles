@@ -1,11 +1,12 @@
 { config, inputs, ... }:
 let
   inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
+  hostName = "vm-test";
 in
 {
-  flake.nixosConfigurations.vm-test = mkNixosSystem {
+  flake.nixosConfigurations.${hostName} = mkNixosSystem {
+    inherit hostName;
     system = "aarch64-linux";
-    hostName = "vm-test";
 
     aspects = with config.flake.aspects; [
       # keep-sorted start
