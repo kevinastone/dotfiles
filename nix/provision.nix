@@ -153,6 +153,10 @@ in
                 ${resolveTarget}
               fi
 
+              # Prevent nixos-rebuild's default ControlMaster/ControlPath from colliding
+              # with Lima's persistent ControlMaster socket (which corrupts nix-copy-closure).
+              export NIXOS_REBUILD_SSH_DEFAULT_OPTS="''${NIXOS_REBUILD_SSH_DEFAULT_OPTS-}"
+
               exec nixos-rebuild switch \
                 --flake ".#$host" \
                 --target-host "$target" \
