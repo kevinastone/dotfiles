@@ -2,7 +2,7 @@
 {
   flake.aspects.xfce4 = {
     nixos = {
-      key = "nix/aspects/xfce4/default.nix#nixos";
+      key = "nix/aspects/xfce4.nix#nixos";
 
       services.xserver = {
         enable = true;
@@ -19,9 +19,19 @@
     homeManager =
       { lib, hostPlatform, ... }:
       lib.mkIf hostPlatform.isLinux {
-        xdg.configFile."xfce4/xfconf" = {
-          source = ./xfconf;
-          recursive = true;
+        xfconf = {
+          enable = true;
+          settings = {
+            keyboards = {
+              "Default/Numlock" = false;
+            };
+            xfce4-keyboard-shortcuts = {
+              "xfwm4/custom/<Primary><Alt>Left" = "tile_left_key";
+              "xfwm4/custom/<Primary><Alt>Right" = "tile_right_key";
+              "xfwm4/custom/<Primary><Super>Left" = "left_workspace_key";
+              "xfwm4/custom/<Primary><Super>Right" = "right_workspace_key";
+            };
+          };
         };
       };
 
@@ -30,7 +40,7 @@
       nixos =
         { config, ... }:
         {
-          key = "nix/aspects/xfce4/default.nix#autologin";
+          key = "nix/aspects/xfce4.nix#autologin";
 
           services.displayManager.autoLogin = {
             enable = true;
