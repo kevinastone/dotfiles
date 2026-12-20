@@ -13,8 +13,8 @@ in
       (disko._.single-disk "/dev/vda")
       bluetooth
       hardware._.virtio
+      linuxcnc
       networkd
-      realtime
       # keep-sorted end
       (samba._.share {
         name = "gcode";

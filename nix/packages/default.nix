@@ -1,7 +1,12 @@
 { lib, ... }:
 let
   # Custom packages built via pkgs.callPackage
-  customPackages = { };
+  customPackages = {
+    # keep-sorted start
+    linuxcnc = ./linuxcnc;
+    mesaflash = ./mesaflash.nix;
+    # keep-sorted end
+  };
 
   # Nixpkgs packages pinned to a specific version + upstream source hash
   pinnedPackages = {
