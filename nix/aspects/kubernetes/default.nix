@@ -67,6 +67,11 @@
           "fs.inotify.max_queued_events" = 1048576;
         };
 
+        services.logind = {
+          enable = true;
+          settings.Login.InhibitDelayMaxSec = lib.mkDefault 65;
+        };
+
         services.openiscsi = {
           enable = true;
           name = "iqn.2020-08.org.linux-iscsi.initiatorhost:${config.networking.hostName}";
@@ -89,10 +94,12 @@
           after = [
             "crio.service"
             "network-online.target"
+            "systemd-logind.service"
           ];
           wants = [
             "crio.service"
             "network-online.target"
+            "systemd-logind.service"
           ];
           wantedBy = [ "multi-user.target" ];
 

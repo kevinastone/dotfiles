@@ -52,6 +52,11 @@
         apiServer:
           certSANs:
             - ${vip}
+        ---
+        apiVersion: kubelet.config.k8s.io/v1beta1
+        kind: KubeletConfiguration
+        shutdownGracePeriod: 60s
+        shutdownGracePeriodCriticalPods: 30s
       '';
     };
 }
