@@ -13,6 +13,10 @@ Ideas collected while migrating `ser5`, `ser5max`, and `ser8` to NixOS and revie
 - [x] **3. Graceful Node Shutdown (`systemd-logind`)** (`supqzpkv`)
   - Enabled `services.logind` with `InhibitDelayMaxSec = 65` and ordered `kubelet` after `systemd-logind.service` in [default.nix](default.nix).
   - Added `KubeletConfiguration` (`shutdownGracePeriod: 60s`, `shutdownGracePeriodCriticalPods: 30s`) to `/etc/kubeadm.yaml` in [control-plane.nix](control-plane.nix).
+- [x] **5. SOPS-Backed Cluster PKI + Static Join Token + Node Helpers**
+  - Added `pkiSopsFile` support in [pki.nix](pki.nix) / [control-plane.nix](control-plane.nix): copies the 4 long-lived CA/SA pairs as real files via `system.activationScripts.k8s-pki`, renders `/run/secrets/kubeadm-{init,join}.yaml` via `sops.templates`, and installs Nushell `k8s-init` / `k8s-join` helpers directly on control-plane nodes.
+  - Updated [../../clusters/k8s/README.md](../../clusters/k8s/README.md).
+  - Remaining one-time operator step: populate `nix/clusters/k8s/pki.sops.yaml` and deploy via `colmena apply --on @k8s --parallel 1`.
 
 ## Deferred
 
@@ -21,23 +25,6 @@ Ideas collected while migrating `ser5`, `ser5max`, and `ser8` to NixOS and revie
 **Current state:** `pkgs.kubernetes` and `pkgs.cri-o` track `nixpkgs-unstable` (`1.37.4` / `1.37.5`).
 
 **Decision:** Deferred until we evaluate and gain confidence in a third-party versioned Kubernetes package flake (e.g. `Zariel/kubernetes.nix` providing `pkgs.kubernetes_1_37` / `1_38`).
-
-## Planned
-
-### 5. SOPS-Backed Cluster PKI + Static Join Token + Local Helper
-
-**Current state:** `kubeadm init` / `kubeadm join`, cert uploads, etcd member removal, and removing `node.kubernetes.io/exclude-from-external-load-balancers-` are run manually (see [../../clusters/k8s/README.md](../../clusters/k8s/README.md)).
-
-**Plan:**
-
-- **Cluster PKI in `sops-nix`:** Store the 4 long-lived trust roots in `*.sops.yaml` (10-year CAs + non-expiring SA key; `kubeadm` continues managing all 1-year leaf certs per node) and provision them to `/etc/kubernetes/pki/`:
-  - `ca.{crt,key}`
-  - `front-proxy-ca.{crt,key}`
-  - `etcd/ca.{crt,key}`
-  - `sa.{pub,key}`
-  - *(For the existing live cluster, export the current 4 pairs once into `*.sops.yaml` rather than generating new ones.)*
-- **Static `--ttl 0` bootstrap token in `sops-nix`:** Render a `v1beta4` `JoinConfiguration` via `sops.templates."kubeadm-join.yaml"` (with `192.168.120.3:16443`, `advertiseAddress`, `taints: []`, and `node-role.kubernetes.io/worker=`) so joining never needs `upload-certs` or `--certificate-key`.
-- **Explicit local devShell helper (`k8s-init` / `k8s-join`):** Drive `kubeadm init` / `kubeadm join` and post-join `kubectl label` (`exclude-from-external-load-balancers-`) explicitly from the workstation rather than via a headless boot-time systemd unit — eliminates split-brain risk while keeping joins to a single command.
 
 ## Intentionally Skipped (from `skal`)
 

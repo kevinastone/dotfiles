@@ -56,6 +56,7 @@ in
           (kubernetes._.control-plane {
             inherit (cluster) vip;
             nodeAddress = stripCidr node.address;
+            pkiSopsFile = ./pki.sops.yaml;
           })
           (kubernetes._.cluster-ip {
             inherit (node) priority;

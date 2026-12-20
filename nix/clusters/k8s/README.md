@@ -32,41 +32,32 @@ Unmount the ISO once it reboots, then verify networking and services:
 ssh <host> 'ip -br addr; ip route; systemctl is-active crio keepalived haproxy iscsid vector'
 ```
 
+## Cluster PKI & Static Join Token (`sops-nix`)
+
+The four long-lived cluster trust roots (`ca.{crt,key}`, `front-proxy-ca.{crt,key}`, `etcd/ca.{crt,key}`, `sa.{pub,key}`), the CA cert hash, and a static `--ttl 0` bootstrap token are stored encrypted in `nix/clusters/k8s/pki.sops.yaml`. On each control-plane node:
+
+- NixOS activation copies the trust roots as regular files into `/etc/kubernetes/pki/` (`kubeadm` still generates and renews all 1-year leaf certs automatically).
+- `sops-nix` renders `/run/secrets/kubeadm-init.yaml` and `/run/secrets/kubeadm-join.yaml` (`0400`) in tmpfs.
+
 ## Bootstrapping a Fresh Cluster
 
-On the first control-plane node (e.g. `ser8`), initialize the cluster using the generated `/etc/kubeadm.yaml` (which sets `advertiseAddress`, `controlPlaneEndpoint`, `taints: []`, worker label, and skips `kube-proxy`):
+On the first control-plane node (e.g. `ser8`), run:
 
 ```sh
-sudo kubeadm init --config /etc/kubeadm.yaml
+sudo k8s-init
 ```
 
-Allow LoadBalancer services to target the node (`/root/.kube/config` is symlinked to `/etc/kubernetes/admin.conf` automatically via `systemd.tmpfiles`):
-
-```sh
-kubectl label node --all node.kubernetes.io/exclude-from-external-load-balancers-
-```
+This runs `kubeadm init` using `/run/secrets/kubeadm-init.yaml` (which sets `advertiseAddress`, `controlPlaneEndpoint`, `taints: []`, worker label, static join token, and skips `kube-proxy`) and removes `node.kubernetes.io/exclude-from-external-load-balancers-`.
 
 ## Joining Control-Plane Nodes
 
-On an existing control-plane node (e.g. `ser8`), upload fresh certificates and print a join command:
+Once `nix-provision <host>` finishes booting with `/var/lib/sops-nix/key.txt`, SSH to the node and run:
 
 ```sh
-ssh ser8 'CERT_KEY=$(sudo kubeadm init phase upload-certs --upload-certs | tail -n 1) && sudo kubeadm token create --print-join-command --certificate-key "$CERT_KEY"'
+sudo k8s-join
 ```
 
-Run the printed command on the new node with `sudo` and its VLAN 120 IP as `--apiserver-advertise-address`:
-
-```sh
-ssh <host> 'sudo kubeadm join 192.168.120.3:16443 --token <token> --discovery-token-ca-cert-hash <hash> --control-plane --certificate-key <cert-key> --apiserver-advertise-address=<node-ip>'
-```
-
-Untaint and label the newly joined node so it schedules workloads and participates in LoadBalancer services:
-
-```sh
-kubectl taint node <host> node-role.kubernetes.io/control-plane-
-kubectl label node <host> node-role.kubernetes.io/worker=
-kubectl label node <host> node.kubernetes.io/exclude-from-external-load-balancers-
-```
+This runs `kubeadm join --config /run/secrets/kubeadm-join.yaml` against `192.168.120.3:16443` and removes `node.kubernetes.io/exclude-from-external-load-balancers-`.
 
 ## Updates
 
