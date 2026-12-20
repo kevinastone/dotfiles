@@ -8,7 +8,10 @@ let
   };
 in
 {
-  flake-file.inputs.catppuccin.url = "github:catppuccin/nix";
+  flake-file = {
+    inputs.catppuccin.url = "github:catppuccin/nix";
+    nixConfig = nixSettings.nix.settings;
+  };
 
   flake.aspects.catppuccin = {
     darwin = nixSettings;
