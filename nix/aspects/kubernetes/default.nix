@@ -45,6 +45,9 @@ in
         swapDevices = lib.mkForce [ ];
         zramSwap.enable = lib.mkDefault false;
 
+        # Cilium/k8s manages eBPF and iptables directly
+        networking.firewall.enable = lib.mkDefault false;
+
         assertions = [
           {
             assertion = !config.networking.firewall.enable;
