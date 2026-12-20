@@ -34,7 +34,7 @@ in
             resolvedUser = if user != null then user else config.system.primaryUser;
           in
           {
-            key = "nix/aspects/backup/default.nix#secret";
+            key = "nix/aspects/services/backup/default.nix#secret";
 
             sops.secrets.rclone_remote.sopsFile = ./backup.sops.yaml;
 

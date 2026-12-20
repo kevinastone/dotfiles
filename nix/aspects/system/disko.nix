@@ -2,7 +2,7 @@
 {
   flake.aspects.disko.provides.single-disk = device: {
     nixos = {
-      key = "nix/aspects/disko.nix#single-disk";
+      key = "nix/aspects/system/disko.nix#single-disk";
       imports = [
         inputs.disko.nixosModules.disko
       ];

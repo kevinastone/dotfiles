@@ -16,7 +16,7 @@
           resolvedUser = if user != null then user else config.system.primaryUser;
         in
         {
-          key = "nix/aspects/cage.nix#run";
+          key = "nix/aspects/desktop/cage.nix#run";
 
           hardware.graphics.enable = true;
 

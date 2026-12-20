@@ -76,7 +76,7 @@ let
           retroarch = mkRetroarch pkgs;
         in
         {
-          key = "nix/aspects/retro/default.nix#for";
+          key = "nix/aspects/apps/retro/default.nix#for";
 
           programs.gamemode.enable = true;
 

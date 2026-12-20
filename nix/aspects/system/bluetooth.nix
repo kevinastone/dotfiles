@@ -1,6 +1,6 @@
 {
   flake.aspects.bluetooth.nixos = {
-    key = "nix/aspects/bluetooth.nix#nixos";
+    key = "nix/aspects/system/bluetooth.nix#nixos";
 
     hardware.bluetooth = {
       enable = true;

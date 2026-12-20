@@ -12,7 +12,7 @@ let
           ...
         }:
         {
-          key = "nix/aspects/print-server.nix#nixos";
+          key = "nix/aspects/services/print-server.nix#nixos";
 
           services.printing = {
             enable = true;

@@ -2,7 +2,7 @@
 {
   flake.aspects.vector = {
     nixos = {
-      key = "nix/aspects/vector.nix#nixos";
+      key = "nix/aspects/services/vector.nix#nixos";
 
       services.vector = {
         enable = true;

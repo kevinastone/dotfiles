@@ -25,7 +25,7 @@
         dutiConfigFile = pkgs.writeText "duti-config" extensions;
       in
       {
-        key = "nix/aspects/file-associations.nix";
+        key = "nix/aspects/darwin/file-associations.nix";
 
         options.file-associations = mkOption {
           type = with types; attrsOf str;
