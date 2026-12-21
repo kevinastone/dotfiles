@@ -1,6 +1,17 @@
 { config, lib, ... }:
 let
-  hosts = lib.concatStringsSep " " (builtins.attrNames (config.flake.nixosConfigurations or { }));
+  hostNames = builtins.attrNames (config.flake.nixosConfigurations or { });
+  hosts = lib.concatStringsSep " " hostNames;
+
+  validateHost = lib.optionalString (hostNames != [ ]) ''
+    case "$host" in
+      ${lib.concatMapStringsSep " | " lib.escapeShellArg hostNames}) ;;
+      *)
+        echo "Unknown NixOS host: '$host' (expected one of: ${hosts})" >&2
+        exit 1
+        ;;
+    esac
+  '';
 
   resolveTarget = ''
     case "$host" in
@@ -90,6 +101,7 @@ in
 
               host="$1"
               shift
+              ${validateHost}
 
               if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
                 target="$1"
@@ -145,6 +157,7 @@ in
 
               host="$1"
               shift
+              ${validateHost}
 
               if [ "$#" -gt 0 ] && [[ "$1" != -* ]]; then
                 target="$1"
