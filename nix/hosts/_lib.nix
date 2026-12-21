@@ -15,20 +15,28 @@ let
       throw "${fn}: set primaryUser when users does not have exactly 1 entry";
 
   mkHomeManager =
-    { hostPlatform, users }:
+    {
+      hmModule,
+      hostPlatform,
+      users,
+    }:
     let
       hmUsers = lib.filterAttrs (_: userAspects: userAspects != [ ]) users;
     in
-    lib.optionalAttrs (hmUsers != { }) {
-      home-manager = {
-        extraSpecialArgs = {
-          inherit hostPlatform;
+    lib.optionals (hmUsers != { }) [
+      hmModule
+      ../home-manager.nix
+      {
+        home-manager = {
+          extraSpecialArgs = {
+            inherit hostPlatform;
+          };
+          users = lib.mapAttrs (_user: userAspects: {
+            imports = resolveClass "homeManager" userAspects;
+          }) hmUsers;
         };
-        users = lib.mapAttrs (_user: userAspects: {
-          imports = resolveClass "homeManager" userAspects;
-        }) hmUsers;
-      };
-    };
+      }
+    ];
 in
 {
   mkDarwinSystem =
@@ -50,14 +58,15 @@ in
       modules =
         resolveClass "darwin" allOsAspects
         ++ modules
+        ++ mkHomeManager {
+          hmModule = inputs.home-manager.darwinModules.home-manager;
+          inherit hostPlatform users;
+        }
         ++ [
-          (
-            {
-              nixpkgs.hostPlatform = system;
-              system.primaryUser = primaryUser;
-            }
-            // mkHomeManager { inherit hostPlatform users; }
-          )
+          {
+            nixpkgs.hostPlatform = system;
+            system.primaryUser = primaryUser;
+          }
           ../default.nix
           ../darwin
         ];
@@ -83,19 +92,20 @@ in
       modules =
         resolveClass "nixos" allOsAspects
         ++ modules
+        ++ mkHomeManager {
+          hmModule = inputs.home-manager.nixosModules.home-manager;
+          inherit hostPlatform users;
+        }
         ++ [
-          (
-            {
-              nixpkgs.hostPlatform = system;
-              networking.hostName = hostName;
-              system.primaryUser = primaryUser;
-              users.users = lib.mapAttrs (_user: _userAspects: {
-                isNormalUser = true;
-                extraGroups = [ "wheel" ];
-              }) users;
-            }
-            // mkHomeManager { inherit hostPlatform users; }
-          )
+          {
+            nixpkgs.hostPlatform = system;
+            networking.hostName = hostName;
+            system.primaryUser = primaryUser;
+            users.users = lib.mapAttrs (_user: _userAspects: {
+              isNormalUser = true;
+              extraGroups = [ "wheel" ];
+            }) users;
+          }
           ../default.nix
           ../nixos
         ];
