@@ -24,7 +24,7 @@ Provision NixOS (partitions `/dev/sda` via `disko` and seeds `/var/lib/sops-nix/
 ```sh
 IP=$(tofu output -raw public_ip)
 cd ../../..
-nix-provision wireguard kstone@"$IP"
+nix-provision wireguard nixos@"$IP"
 ```
 
 Resize back down to Always Free `e2-micro` (keeps the disk, static IP, and DNS record):

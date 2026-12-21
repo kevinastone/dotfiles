@@ -35,6 +35,12 @@ variable "machine_type" {
   description = "Use e2-small during initial nix-provision kexec, then return to Always Free e2-micro"
 }
 
+variable "ssh_user" {
+  type        = string
+  default     = "nixos"
+  description = "Temporary SSH username provisioned in GCE instance metadata for initial Debian -> NixOS bootstrap"
+}
+
 provider "google" {
   project = var.project
   region  = var.region
@@ -99,7 +105,10 @@ resource "google_compute_instance" "wireguard" {
   }
 
   metadata = {
-    ssh-keys = "kstone:${trimspace(file("${path.module}/../../keys/kstone.pub"))}"
+    ssh-keys = join("\n", [
+      for f in sort(fileset("${path.module}/../../keys", "*.pub")) :
+      "${var.ssh_user}:${trimspace(file("${path.module}/../../keys/${f}"))}"
+    ])
   }
 
   lifecycle {
