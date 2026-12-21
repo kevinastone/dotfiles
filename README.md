@@ -46,8 +46,8 @@ nix-provision <host> [target] [nixos-anywhere args...]
 
 # Examples:
 nix-provision ser5
-nix-provision ser5 kstone@192.168.20.121
-nix-provision wireguard kstone@8.231.220.115
+nix-provision ser5 nixos@192.168.20.121
+nix-provision wireguard nixos@8.231.220.115
 ```
 
 See [nix/hosts/wireguard/README.md](nix/hosts/wireguard/README.md) for GCP OpenTofu provisioning of `wireguard`.

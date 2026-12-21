@@ -1,4 +1,7 @@
-{ lib, ... }:
+{ config, lib, ... }:
+let
+  keyFiles = lib.fileset.toList (lib.fileset.fileFilter (file: file.hasExt "pub") ../keys);
+in
 {
   services.openssh = {
     enable = true;
@@ -8,7 +11,5 @@
     };
   };
 
-  users.users.kstone.openssh.authorizedKeys.keyFiles = [
-    ../keys/kstone.pub
-  ];
+  users.users.${config.system.primaryUser}.openssh.authorizedKeys.keyFiles = keyFiles;
 }
