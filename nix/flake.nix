@@ -5,6 +5,7 @@
     ./checks.nix
     ./colmena.nix
     ./devShell.nix
+    ./hosts.nix
     ./packages
     ./provision.nix
     # keep-sorted end
@@ -33,6 +34,10 @@
       systems.url = "github:nix-systems/default";
       disko = {
         url = "github:nix-community/disko";
+        inputs.nixpkgs.follows = "nixpkgs";
+      };
+      home-manager = {
+        url = "github:nix-community/home-manager";
         inputs.nixpkgs.follows = "nixpkgs";
       };
       nix-darwin = {

@@ -1,11 +1,7 @@
-{ config, inputs, ... }:
-let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem withLima;
-  hostName = "linuxcnc-test";
-in
-withLima { inherit config hostName; } {
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+{ config, ... }:
+{
+  hosts.nixos.linuxcnc-test = {
+    imports = [ config.hosts.mixins.lima ];
     system = "aarch64-linux";
 
     aspects = with config.flake.aspects; [

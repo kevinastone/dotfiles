@@ -1,6 +1,5 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
-  inherit (import ./_lib.nix { inherit inputs; }) mkNixosSystem;
   hostName = "ser5max";
 in
 {
@@ -9,8 +8,7 @@ in
     priority = 140;
   };
 
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+  hosts.nixos.${hostName} = {
     system = "x86_64-linux";
 
     aspects = with config.flake.aspects; [
