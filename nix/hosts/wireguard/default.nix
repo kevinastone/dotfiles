@@ -1,6 +1,5 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
   hostName = "wireguard";
 in
 {
@@ -9,15 +8,11 @@ in
     publicKey = "r995tVs36NJ9BDVobhoX+oynYCrdY+mieVR7xJt6hS4=";
   };
 
-  deploy.targetHosts.${hostName} = "wireguard.kevinastone.com";
+  colmena.hosts.${hostName}.tags = [ "vpn" ];
 
-  colmena.hosts.${hostName} = {
-    tags = [ "vpn" ];
-  };
-
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+  hosts.nixos.${hostName} = {
     system = "x86_64-linux";
+    targetHost = "wireguard.kevinastone.com";
 
     aspects = with config.flake.aspects; [
       # keep-sorted start

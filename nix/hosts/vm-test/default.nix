@@ -1,11 +1,6 @@
-{ config, inputs, ... }:
-let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
-  hostName = "vm-test";
-in
+{ config, ... }:
 {
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+  hosts.nixos.vm-test = {
     system = "aarch64-linux";
 
     aspects = with config.flake.aspects; [
