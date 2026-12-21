@@ -1,6 +1,5 @@
-{ config, inputs, ... }:
+{ config, ... }:
 let
-  inherit (import ../_lib.nix { inherit inputs; }) mkNixosSystem;
   hostName = "ser8";
 in
 {
@@ -16,8 +15,7 @@ in
 
   otlp.proxyAddress = config.vpn.peers.${hostName}.address;
 
-  flake.nixosConfigurations.${hostName} = mkNixosSystem {
-    inherit hostName;
+  hosts.nixos.${hostName} = {
     system = "x86_64-linux";
 
     aspects = with config.flake.aspects; [

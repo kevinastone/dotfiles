@@ -1,9 +1,21 @@
-{ inputs, ... }:
+{
+  config,
+  inputs,
+  lib,
+  ...
+}:
 {
   flake-file.inputs.nixos-lima = {
     url = "github:nixos-lima/nixos-lima";
     flake = false;
   };
+
+  hosts.mixins.lima =
+    { name, ... }:
+    {
+      aspects = [ config.flake.aspects.hardware._.lima ];
+      targetHost = lib.mkDefault "lima-${name}";
+    };
 
   flake.aspects.hardware.provides.lima.nixos =
     {
