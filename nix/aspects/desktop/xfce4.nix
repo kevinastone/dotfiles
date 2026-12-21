@@ -2,7 +2,7 @@
 {
   flake.aspects.xfce4 = {
     nixos = {
-      key = "nix/aspects/xfce4.nix#nixos";
+      key = "nix/aspects/desktop/xfce4.nix#nixos";
 
       services.xserver = {
         enable = true;
@@ -40,7 +40,7 @@
       nixos =
         { config, ... }:
         {
-          key = "nix/aspects/xfce4.nix#autologin";
+          key = "nix/aspects/desktop/xfce4.nix#autologin";
 
           services.displayManager.autoLogin = {
             enable = true;

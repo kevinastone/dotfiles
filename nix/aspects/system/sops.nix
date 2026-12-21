@@ -6,7 +6,7 @@
   };
 
   flake.aspects.sops.nixos = {
-    key = "nix/aspects/sops.nix#nixos";
+    key = "nix/aspects/system/sops.nix#nixos";
     imports = [
       inputs.sops-nix.nixosModules.sops
     ];

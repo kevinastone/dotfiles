@@ -2,7 +2,7 @@
   flake.aspects.wayvnc.nixos =
     { config, pkgs, ... }:
     {
-      key = "nix/aspects/wayvnc.nix#nixos";
+      key = "nix/aspects/desktop/wayvnc.nix#nixos";
 
       assertions = [
         {

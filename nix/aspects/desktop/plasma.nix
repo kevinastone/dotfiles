@@ -10,7 +10,7 @@
 
   flake.aspects.plasma = {
     nixos = {
-      key = "nix/aspects/plasma.nix#nixos";
+      key = "nix/aspects/desktop/plasma.nix#nixos";
 
       services.displayManager = {
         sddm = {
@@ -26,6 +26,7 @@
     homeManager =
       { lib, hostPlatform, ... }:
       {
+        key = "nix/aspects/desktop/plasma.nix#homeManager";
         imports = [ inputs.plasma-manager.homeModules.plasma-manager ];
 
         programs.plasma = lib.mkIf hostPlatform.isLinux {
@@ -40,7 +41,7 @@
       nixos =
         { config, ... }:
         {
-          key = "nix/aspects/plasma.nix#autologin";
+          key = "nix/aspects/desktop/plasma.nix#autologin";
 
           services.displayManager.autoLogin = {
             enable = true;

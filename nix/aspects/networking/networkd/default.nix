@@ -2,7 +2,7 @@
 {
   flake.aspects.networkd = {
     nixos = {
-      key = "nix/aspects/networkd/default.nix#nixos";
+      key = "nix/aspects/networking/networkd/default.nix#nixos";
 
       networking = {
         useNetworkd = true;
@@ -31,7 +31,7 @@
     provides.wireless = {
       includes = [ config.flake.aspects.networkd ];
       nixos = {
-        key = "nix/aspects/networkd/default.nix#wireless";
+        key = "nix/aspects/networking/networkd/default.nix#wireless";
 
         systemd.network.networks."50-interfaces" = {
           matchConfig.Name = "*";

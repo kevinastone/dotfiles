@@ -39,7 +39,7 @@
           interval = if builtins.isInt reloadInterval then "${toString reloadInterval}s" else reloadInterval;
         in
         {
-          key = "nix/aspects/kiosk.nix#for";
+          key = "nix/aspects/desktop/kiosk.nix#for";
 
           systemd.services.kiosk-reload = lib.mkIf (reloadInterval != null) {
             description = "Reload kiosk browser page";

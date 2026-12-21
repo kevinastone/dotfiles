@@ -7,7 +7,7 @@ let
     ];
 
     nixos = {
-      key = "nix/aspects/wifi/default.nix#base";
+      key = "nix/aspects/networking/wifi/default.nix#base";
 
       networking.wireless = {
         enable = true;

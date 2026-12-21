@@ -1,6 +1,6 @@
 {
   flake.aspects.pipewire.nixos = {
-    key = "nix/aspects/pipewire.nix#nixos";
+    key = "nix/aspects/system/pipewire.nix#nixos";
 
     security.rtkit.enable = true;
 

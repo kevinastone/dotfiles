@@ -9,7 +9,7 @@ in
     nixos =
       { pkgs, ... }:
       {
-        key = "nix/aspects/linuxcnc.nix#nixos";
+        key = "nix/aspects/apps/linuxcnc.nix#nixos";
 
         nixpkgs.overlays = [
           overlays.linuxcnc

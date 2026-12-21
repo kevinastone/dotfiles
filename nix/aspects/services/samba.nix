@@ -3,7 +3,7 @@ let
     nixos =
       { config, ... }:
       {
-        key = "nix/aspects/samba.nix#base";
+        key = "nix/aspects/services/samba.nix#base";
 
         services.samba = {
           enable = true;

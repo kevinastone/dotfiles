@@ -16,7 +16,7 @@
     darwin =
       { config, ... }:
       {
-        key = "nix/aspects/homebrew.nix";
+        key = "nix/aspects/darwin/homebrew.nix";
 
         imports = [
           inputs.nix-homebrew.darwinModules.nix-homebrew

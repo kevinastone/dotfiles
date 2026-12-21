@@ -6,7 +6,7 @@
   };
 
   flake.aspects.nixvim.homeManager = {
-    key = "nix/aspects/nixvim.nix";
+    key = "nix/aspects/apps/nixvim.nix";
 
     imports = [
       inputs.nixvim.homeModules.nixvim

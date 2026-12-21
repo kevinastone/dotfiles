@@ -4,7 +4,7 @@
     nixos =
       { pkgs, ... }:
       {
-        key = "nix/aspects/realtime.nix#nixos";
+        key = "nix/aspects/system/realtime.nix#nixos";
 
         boot.kernelParams = [
           "preempt=full"
@@ -35,7 +35,7 @@
       nixos =
         { lib, ... }:
         {
-          key = "nix/aspects/realtime.nix#kernel";
+          key = "nix/aspects/system/realtime.nix#kernel";
 
           boot.kernelPatches = [
             {
