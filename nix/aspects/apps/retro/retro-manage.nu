@@ -148,7 +148,7 @@ def igir-filter-args [system: string, no_1g1r: bool, verify: bool]: nothing -> l
             "--only-retail"
         ])
     }
-    if $system in ["arcade" "neogeo"] {
+    if $system in ["arcade" "fbneo" "neogeo"] {
         $args = ($args | append ["--merge-roms" "fullnonmerged"])
     }
     $args
@@ -345,6 +345,7 @@ def "main scrape" [
 
     # Map ES-DE system names where Skyscraper expects a different platform identifier
     let platform = match $system {
+        fbneo => "arcade"
         genesis => "megadrive"
         _ => $system
     }
@@ -352,6 +353,7 @@ def "main scrape" [
     let unpack = $source == "screenscraper" and ($system not-in [
         "arcade"
         "dreamcast"
+        "fbneo"
         "neogeo"
         "psp"
         "psx"

@@ -198,6 +198,17 @@ with cores;
     cores = [ flycast ];
   }
   {
+    name = "fbneo";
+    fullname = "FinalBurn Neo";
+    platform = "arcade";
+    dat = fbneoDat "FinalBurn Neo (ClrMame Pro XML, Arcade only).dat";
+    extensions = archive ++ [
+      ".cmd"
+      ".neo"
+    ];
+    cores = [ fbneo ];
+  }
+  {
     name = "gamegear";
     fullname = "Sega Game Gear";
     dat = noIntro "Sega - Game Gear.dat";
