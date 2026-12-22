@@ -9,6 +9,14 @@
   config.flake.lib = {
     sshKeyFiles = lib.fileset.toList (lib.fileset.fileFilter (file: file.hasExt "pub") ./keys);
 
+    mkUserDirs =
+      config: user: dirs:
+      let
+        resolvedUser = if user != null then user else config.system.primaryUser;
+        group = config.users.users.${resolvedUser}.group;
+      in
+      map (dir: "d ${dir} 0775 ${resolvedUser} ${group} -") dirs;
+
     writeNuBin =
       pkgs:
       {
