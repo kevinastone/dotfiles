@@ -1,7 +1,7 @@
 { config, ... }:
 let
   mkRetroarch =
-    pkgs:
+    pkgs: romDirectory:
     let
       joypadAutoconfig = pkgs.runCommand "retroarch-joypad-autoconfig-custom" { } ''
         cp -r ${pkgs.retroarch-joypad-autoconfig}/share/libretro/autoconfig $out
@@ -43,6 +43,10 @@ let
         input_quit_gamepad_combo = "0";
         joypad_autoconfig_dir = "${joypadAutoconfig}";
         menu_driver = "ozone";
+        savefile_directory = "${romDirectory}/saves";
+        savestate_directory = "${romDirectory}/states";
+        sort_savefiles_enable = "true";
+        sort_savestates_enable = "true";
         video_driver = "vulkan";
         video_fullscreen = "true";
         video_shader_dir = "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang";
@@ -73,7 +77,7 @@ let
         let
           resolvedUser = if user != null then user else config.system.primaryUser;
           group = config.users.users.${resolvedUser}.group;
-          retroarch = mkRetroarch pkgs;
+          retroarch = mkRetroarch pkgs romDirectory;
         in
         {
           key = "nix/aspects/apps/retro/default.nix#for";
@@ -90,13 +94,15 @@ let
 
           systemd.tmpfiles.rules = [
             "d ${romDirectory} 0775 ${resolvedUser} ${group} -"
+            "d ${romDirectory}/saves 0775 ${resolvedUser} ${group} -"
+            "d ${romDirectory}/states 0775 ${resolvedUser} ${group} -"
           ];
         };
 
       homeManager =
         { pkgs, ... }:
         let
-          retroarch = mkRetroarch pkgs;
+          retroarch = mkRetroarch pkgs romDirectory;
           esSettings = pkgs.writeText "es_settings.xml" (
             builtins.replaceStrings [ ''value="/opt/roms"'' ] [ ''value="${romDirectory}"'' ] (
               builtins.readFile ./es_settings.xml

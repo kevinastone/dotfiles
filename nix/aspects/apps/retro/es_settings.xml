@@ -111,7 +111,7 @@
 <string name="ApplicationUpdaterDownloadDirectory" value="" />
 <string name="ApplicationUpdaterFrequency" value="never" />
 <string name="CollectionCustomGrouping" value="unthemed" />
-<string name="CollectionSystemsAuto" value="" />
+<string name="CollectionSystemsAuto" value="favorites" />
 <string name="CollectionSystemsCustom" value="" />
 <string name="DefaultSortOrder" value="name, ascending" />
 <string name="InputControllerType" value="xbox360" />
