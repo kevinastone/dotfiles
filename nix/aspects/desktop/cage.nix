@@ -49,6 +49,12 @@
             Restart = "always";
             RestartSec = 2;
           };
+
+          # Mask getty/autovt on tty1 so systemd-logind doesn't spawn a getty
+          # while cage-tty1 is restarting during switch-to-configuration (which
+          # conflicts with cage-tty1 and immediately kills it).
+          systemd.services."getty@tty1".enable = false;
+          systemd.services."autovt@tty1".enable = false;
         };
     };
 }
