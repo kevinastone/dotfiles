@@ -104,7 +104,7 @@ let
         # keep-sorted end
       ];
       settings = {
-        audio_driver = "pulse";
+        audio_driver = "pipewire";
         config_save_on_exit = "false";
         fps_show = "false";
         gamemode_enable = "true";
@@ -113,13 +113,17 @@ let
         input_quit_gamepad_combo = "0";
         joypad_autoconfig_dir = "${joypadAutoconfig}";
         menu_driver = "ozone";
+        preemptive_frames_enable = "true";
+        run_ahead_frames = "1";
         savefile_directory = "${dataDirectory}/saves";
         savestate_directory = "${dataDirectory}/states";
         sort_savefiles_enable = "true";
         sort_savestates_enable = "true";
         system_directory = "${dataDirectory}/bios";
         video_driver = "vulkan";
+        video_frame_delay_auto = "true";
         video_fullscreen = "true";
+        video_hard_sync = "true";
         video_shader_dir = "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang";
         video_shader_enable = "true";
         video_vsync = "true";
@@ -257,7 +261,12 @@ let
             "ES-DE/settings/es_settings.xml".source = esSettings;
           };
 
-          xdg.configFile."retroarch/cores".source = "${retroarch}/lib/retroarch/cores";
+          xdg.configFile = {
+            "retroarch/config/global.slangp".text = ''
+              #reference "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang/crt/crt-lottes.slangp"
+            '';
+            "retroarch/cores".source = "${retroarch}/lib/retroarch/cores";
+          };
         };
     };
 in
