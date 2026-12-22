@@ -14,6 +14,12 @@
         { config, pkgs, ... }:
         let
           resolvedUser = if user != null then user else config.system.primaryUser;
+          resolvedProgram = if builtins.isFunction program then program pkgs else program;
+          # Clear capabilities leaked by pam_systemd across setuid so bwrap-wrapped
+          # apps (e.g. AppImages like es-de) don't abort with "Unexpected capabilities".
+          wrappedProgram = pkgs.writeShellScript "cage-program" ''
+            exec ${pkgs.util-linux}/bin/setpriv --inh-caps -all --ambient-caps -all -- ${resolvedProgram} "$@"
+          '';
         in
         {
           key = "nix/aspects/desktop/cage.nix#run";
@@ -30,7 +36,7 @@
             enable = true;
             inherit extraArguments;
             user = resolvedUser;
-            program = if builtins.isFunction program then program pkgs else program;
+            program = wrappedProgram;
             environment = {
               XDG_CURRENT_DESKTOP = "Cage";
               XDG_SESSION_TYPE = "wayland";
