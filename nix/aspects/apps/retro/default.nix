@@ -44,7 +44,7 @@ let
     };
 
   mkRetroarch =
-    pkgs: romDirectory:
+    pkgs: dataDirectory:
     let
       joypadAutoconfig = pkgs.runCommand "retroarch-joypad-autoconfig-custom" { } ''
         cp -r ${pkgs.retroarch-joypad-autoconfig}/share/libretro/autoconfig $out
@@ -86,10 +86,11 @@ let
         input_quit_gamepad_combo = "0";
         joypad_autoconfig_dir = "${joypadAutoconfig}";
         menu_driver = "ozone";
-        savefile_directory = "${romDirectory}/saves";
-        savestate_directory = "${romDirectory}/states";
+        savefile_directory = "${dataDirectory}/saves";
+        savestate_directory = "${dataDirectory}/states";
         sort_savefiles_enable = "true";
         sort_savestates_enable = "true";
+        system_directory = "${dataDirectory}/bios";
         video_driver = "vulkan";
         video_fullscreen = "true";
         video_shader_dir = "${pkgs.libretro-shaders-slang}/share/libretro/shaders/shaders_slang";
@@ -101,7 +102,7 @@ let
   mkRetro =
     {
       user ? null,
-      romDirectory ? "/opt/roms",
+      dataDirectory ? "/opt/retro",
     }:
     {
       includes = [
@@ -120,7 +121,7 @@ let
         let
           resolvedUser = if user != null then user else config.system.primaryUser;
           group = config.users.users.${resolvedUser}.group;
-          retroarch = mkRetroarch pkgs romDirectory;
+          retroarch = mkRetroarch pkgs dataDirectory;
         in
         {
           key = "nix/aspects/apps/retro/default.nix#for";
@@ -136,24 +137,29 @@ let
           systemd.services."cage-tty1".path = [ retroarch ];
 
           systemd.tmpfiles.rules = [
-            "d ${romDirectory} 0775 ${resolvedUser} ${group} -"
-            "d ${romDirectory}/saves 0775 ${resolvedUser} ${group} -"
-            "d ${romDirectory}/states 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory} 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/bios 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/gamelists 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/media 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/roms 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/saves 0775 ${resolvedUser} ${group} -"
+            "d ${dataDirectory}/states 0775 ${resolvedUser} ${group} -"
           ];
         };
 
       homeManager =
-        { pkgs, ... }:
+        { config, pkgs, ... }:
         let
-          retroarch = mkRetroarch pkgs romDirectory;
+          retroarch = mkRetroarch pkgs dataDirectory;
 
           esSettings = mkEsSettings pkgs {
             # keep-sorted start
             ApplicationUpdaterFrequency = "never";
             CollectionSystemsAuto = "favorites,recent";
             CreatePlaceholderSystemDirectories = false;
+            MediaDirectory = "${dataDirectory}/media";
             MediaViewerVideoAudio = false;
-            ROMDirectory = romDirectory;
+            ROMDirectory = "${dataDirectory}/roms";
             ScreensaverVideoAudio = false;
             ShowHiddenFiles = true;
             ShowHiddenGames = true;
@@ -220,6 +226,7 @@ let
           home.file = {
             "ES-DE/controllers/es_controller_mappings.cfg".source = ./es_controller_mappings.cfg;
             "ES-DE/custom_systems/es_systems.xml".source = esSystems;
+            "ES-DE/gamelists".source = config.lib.file.mkOutOfStoreSymlink "${dataDirectory}/gamelists";
             "ES-DE/settings/es_settings.xml".source = esSettings;
           };
 

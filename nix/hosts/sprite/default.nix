@@ -24,7 +24,7 @@ in
       # keep-sorted end
       (backup._.for {
         prefix = "arcade";
-        path = "/opt/roms";
+        path = "/opt/retro";
       })
       (vpn._.client {
         name = hostName;
