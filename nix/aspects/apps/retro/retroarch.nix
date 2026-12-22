@@ -54,17 +54,13 @@ let
             input_quit_gamepad_combo = "0";
             joypad_autoconfig_dir = "${joypadAutoconfig}";
             menu_driver = "ozone";
-            preemptive_frames_enable = "true";
-            run_ahead_frames = "1";
             savefile_directory = "${dataDirectory}/saves";
             savestate_directory = "${dataDirectory}/states";
             sort_savefiles_enable = "true";
             sort_savestates_enable = "true";
             system_directory = "${dataDirectory}/bios";
             video_driver = "vulkan";
-            video_frame_delay_auto = "true";
             video_fullscreen = "true";
-            video_hard_sync = "true";
             video_shader_dir = mkShaderDir pkgs;
             video_shader_enable = "true";
             video_vsync = "true";
@@ -101,7 +97,7 @@ let
         {
           xdg.configFile = {
             "retroarch/config/global.slangp".text = ''
-              #reference "${mkShaderDir pkgs}/crt/crt-lottes.slangp"
+              #reference "${mkShaderDir pkgs}/crt/zfast-crt.slangp"
             '';
             "retroarch/cores".source = "${retroarch}/lib/retroarch/cores";
           };
