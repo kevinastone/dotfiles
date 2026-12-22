@@ -34,12 +34,16 @@
         ];
         environment = {
           WAYLAND_DISPLAY = "wayland-0";
-          XDG_RUNTIME_DIR = "/run/user/%U";
         };
         serviceConfig = {
           Type = "exec";
           User = config.services.cage.user;
-          ExecStart = "${pkgs.wayvnc}/bin/wayvnc --gpu -x 3";
+          # %U in a system service expands to root (0), not User='s UID;
+          # resolve the runtime UID dynamically so wayvnc finds cage's wayland-0 socket.
+          ExecStart = pkgs.writeShellScript "wayvnc-start" ''
+            export XDG_RUNTIME_DIR="/run/user/$(${pkgs.coreutils}/bin/id -u)"
+            exec ${pkgs.wayvnc}/bin/wayvnc --gpu -x 3
+          '';
         };
       };
     };
