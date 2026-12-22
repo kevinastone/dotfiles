@@ -1,6 +1,7 @@
 { config, ... }:
 let
   flakeLib = config.flake.lib;
+  mkSystems = import ./_systems.nix;
 
   mkManage =
     {
@@ -11,6 +12,16 @@ let
       nixos =
         { config, pkgs, ... }:
         let
+          datsJson = pkgs.writeText "retro-dats.json" (
+            builtins.toJSON (
+              builtins.listToAttrs (
+                map (sys: {
+                  inherit (sys) name;
+                  value = sys.dat;
+                }) (builtins.filter (sys: sys ? dat) (mkSystems pkgs))
+              )
+            )
+          );
           retroManage = flakeLib.writeNuBin pkgs {
             script = ./retro-manage.nu;
             runtimeInputs = [
@@ -19,7 +30,10 @@ let
               pkgs.mame-tools
               pkgs.skyscraper
             ];
-            env.RETRO_DATA_DIR = dataDirectory;
+            env = {
+              RETRO_DATA_DIR = dataDirectory;
+              RETRO_DATS_FILE = "${datsJson}";
+            };
           };
         in
         {

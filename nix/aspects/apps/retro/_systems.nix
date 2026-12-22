@@ -1,5 +1,15 @@
 pkgs:
 let
+  urlEncodeSpaces = builtins.replaceStrings [ " " ] [ "%20" ];
+  noIntro =
+    name:
+    "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/no-intro/${urlEncodeSpaces name}";
+  redump =
+    name:
+    "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/redump/${urlEncodeSpaces name}";
+  fbneoDat =
+    name: "https://raw.githubusercontent.com/libretro/FBNeo/master/dats/${urlEncodeSpaces name}";
+
   archive = [
     ".7z"
     ".zip"
@@ -136,6 +146,7 @@ with cores;
   {
     name = "arcade";
     fullname = "Arcade";
+    dat = "https://raw.githubusercontent.com/libretro/mame2003-plus-libretro/master/metadata/mame2003-plus.xml";
     extensions = archive ++ [
       ".cmd"
       ".neo"
@@ -148,6 +159,7 @@ with cores;
   {
     name = "atari2600";
     fullname = "Atari 2600";
+    dat = noIntro "Atari - 2600.dat";
     extensions = archive ++ [
       ".a26"
       ".bin"
@@ -158,6 +170,7 @@ with cores;
   {
     name = "atari7800";
     fullname = "Atari 7800";
+    dat = noIntro "Atari - 7800.dat";
     extensions = archive ++ [
       ".a78"
       ".bin"
@@ -167,6 +180,7 @@ with cores;
   {
     name = "atarilynx";
     fullname = "Atari Lynx";
+    dat = noIntro "Atari - Lynx.dat";
     extensions = archive ++ [
       ".lnx"
       ".o"
@@ -176,6 +190,7 @@ with cores;
   {
     name = "dreamcast";
     fullname = "Sega Dreamcast";
+    dat = redump "Sega - Dreamcast.dat";
     extensions = disc ++ [
       ".cdi"
       ".gdi"
@@ -185,6 +200,7 @@ with cores;
   {
     name = "gamegear";
     fullname = "Sega Game Gear";
+    dat = noIntro "Sega - Game Gear.dat";
     extensions = archive ++ [
       ".bin"
       ".gg"
@@ -194,6 +210,7 @@ with cores;
   {
     name = "gb";
     fullname = "Nintendo Game Boy";
+    dat = noIntro "Nintendo - Game Boy.dat";
     extensions = archive ++ [ ".gb" ];
     cores = [
       gambatte
@@ -203,12 +220,14 @@ with cores;
   {
     name = "gba";
     fullname = "Nintendo Game Boy Advance";
+    dat = noIntro "Nintendo - Game Boy Advance.dat";
     extensions = archive ++ [ ".gba" ];
     cores = [ mgba ];
   }
   {
     name = "gbc";
     fullname = "Nintendo Game Boy Color";
+    dat = noIntro "Nintendo - Game Boy Color.dat";
     extensions = archive ++ [ ".gbc" ];
     cores = [
       gambatte
@@ -219,6 +238,7 @@ with cores;
     name = "genesis";
     fullname = "Sega Genesis";
     platform = "megadrive";
+    dat = noIntro "Sega - Mega Drive - Genesis.dat";
     extensions = archive ++ [
       ".bin"
       ".gen"
@@ -233,6 +253,7 @@ with cores;
   {
     name = "mastersystem";
     fullname = "Sega Master System";
+    dat = noIntro "Sega - Master System - Mark III.dat";
     extensions = archive ++ [
       ".bin"
       ".sms"
@@ -242,6 +263,7 @@ with cores;
   {
     name = "n64";
     fullname = "Nintendo 64";
+    dat = noIntro "Nintendo - Nintendo 64.dat";
     extensions = archive ++ [
       ".n64"
       ".v64"
@@ -252,6 +274,7 @@ with cores;
   {
     name = "nds";
     fullname = "Nintendo DS";
+    dat = noIntro "Nintendo - Nintendo DS.dat";
     extensions = archive ++ [ ".nds" ];
     cores = [ melonds ];
   }
@@ -259,12 +282,14 @@ with cores;
     name = "neogeo";
     fullname = "SNK Neo Geo";
     platform = "arcade";
+    dat = fbneoDat "FinalBurn Neo (ClrMame Pro XML, Neogeo only).dat";
     extensions = archive ++ [ ".neo" ];
     cores = [ fbneo ];
   }
   {
     name = "nes";
     fullname = "Nintendo Entertainment System";
+    dat = noIntro "Nintendo - Nintendo Entertainment System.dat";
     extensions = archive ++ [
       ".fds"
       ".nes"
@@ -279,12 +304,14 @@ with cores;
   {
     name = "ngp";
     fullname = "SNK Neo Geo Pocket";
+    dat = noIntro "SNK - Neo Geo Pocket.dat";
     extensions = archive ++ [ ".ngp" ];
     cores = [ beetle-ngp ];
   }
   {
     name = "ngpc";
     fullname = "SNK Neo Geo Pocket Color";
+    dat = noIntro "SNK - Neo Geo Pocket Color.dat";
     extensions = archive ++ [
       ".ngc"
       ".ngpc"
@@ -294,6 +321,7 @@ with cores;
   {
     name = "pcengine";
     fullname = "NEC PC Engine";
+    dat = noIntro "NEC - PC Engine - TurboGrafx 16.dat";
     extensions = archive ++ [
       ".ccd"
       ".chd"
@@ -305,6 +333,7 @@ with cores;
   {
     name = "psp";
     fullname = "Sony PlayStation Portable";
+    dat = redump "Sony - PlayStation Portable.dat";
     extensions = [
       ".chd"
       ".cso"
@@ -316,6 +345,7 @@ with cores;
   {
     name = "psx";
     fullname = "Sony PlayStation";
+    dat = redump "Sony - PlayStation.dat";
     extensions = disc ++ [ ".pbp" ];
     cores = [
       swanstation
@@ -325,12 +355,14 @@ with cores;
   {
     name = "saturn";
     fullname = "Sega Saturn";
+    dat = redump "Sega - Saturn.dat";
     extensions = disc;
     cores = [ beetle-saturn ];
   }
   {
     name = "sega32x";
     fullname = "Sega 32X";
+    dat = noIntro "Sega - 32X.dat";
     extensions = archive ++ [
       ".32x"
       ".bin"
@@ -342,6 +374,7 @@ with cores;
   {
     name = "segacd";
     fullname = "Sega CD";
+    dat = redump "Sega - Mega-CD - Sega CD.dat";
     extensions = disc;
     cores = [
       genesis-plus-gx
@@ -351,6 +384,7 @@ with cores;
   {
     name = "snes";
     fullname = "Super Nintendo Entertainment System";
+    dat = noIntro "Nintendo - Super Nintendo Entertainment System.dat";
     extensions = archive ++ [
       ".sfc"
       ".smc"

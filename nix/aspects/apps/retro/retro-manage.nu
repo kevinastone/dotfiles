@@ -50,6 +50,38 @@ def "main status" [] {
     }
 }
 
+# Download official DAT files into /opt/retro/dats/
+def "main dats" [
+    system?: string # Optional system name (downloads all configured systems if omitted)
+] {
+    let dats_file = $env.RETRO_DATS_FILE? | default ""
+    if ($dats_file | is-empty) or not ($dats_file | path exists) {
+        error make {msg: "RETRO_DATS_FILE is not configured."}
+    }
+
+    let dats = open $dats_file
+    let targets = if $system != null {
+        if $system not-in ($dats | columns) {
+            error make {
+                msg: $"Unknown system '($system)'. Available: ($dats | columns | str join ', ')"
+            }
+        }
+        [[name, url]; [$system, ($dats | get $system)]]
+    } else {
+        $dats | transpose name url
+    }
+
+    let out_dir = (retro-dir) | path join "dats"
+    mkdir $out_dir
+
+    for entry in $targets {
+        let ext = if ($entry.url | str ends-with ".xml") { "xml" } else { "dat" }
+        let dest = $out_dir | path join $"($entry.name).($ext)"
+        print $"Downloading ($entry.name) -> ($dest)"
+        http get --raw $entry.url | save --force $dest
+    }
+}
+
 # Verify, deduplicate (1G1R), and sort ROMs into /opt/retro/roms/<system> using igir
 def "main curate" [
     system: string # Target ES-DE system name (e.g. arcade, snes, psx)
@@ -71,10 +103,10 @@ def "main curate" [
             ($dats_dir | path join $"($system).dat")
             ($dats_dir | path join $"($system).xml")
         ]
-        let found = $candidates | where {|p| $p | path exists } | first?
+        let found = $candidates | where {|p| $p | path exists } | get 0?
         if $found == null {
             error make {
-                msg: $"No DAT file found for '($system)'. Place one at ($dats_dir)/($system).dat \(or .xml\) or pass --dat."
+                msg: $"No DAT file found for '($system)'. Run `retro-manage dats ($system)` or pass --dat."
             }
         }
         $found
