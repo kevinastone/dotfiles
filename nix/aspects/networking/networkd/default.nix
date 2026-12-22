@@ -17,6 +17,8 @@
         };
       };
 
+      networking.firewall.allowedUDPPorts = [ 5353 ];
+
       systemd.network.networks."40-wired" = {
         matchConfig.Name = "en* eth*";
         networkConfig = {
