@@ -42,7 +42,7 @@
           # resolve the runtime UID dynamically so wayvnc finds cage's wayland-0 socket.
           ExecStart = pkgs.writeShellScript "wayvnc-start" ''
             export XDG_RUNTIME_DIR="/run/user/$(${pkgs.coreutils}/bin/id -u)"
-            exec ${pkgs.wayvnc}/bin/wayvnc --gpu -x 3
+            exec ${pkgs.wayvnc}/bin/wayvnc -e -x 3
           '';
         };
       };
