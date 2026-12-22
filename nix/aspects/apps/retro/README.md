@@ -112,11 +112,10 @@ retro-manage scrape arcade --source thegamesdb
 retro-manage scrape snes --regenerate-only
 ```
 
-> **ScreenScraper credentials:** For higher daily scrape limits and faster threads, add your free ScreenScraper account to `~/.skyscraper/config.ini`:
+> **ScreenScraper credentials:** Managed declaratively via `sops-nix` in [`skyscraper.sops.yaml`](./skyscraper.sops.yaml) (`screenscraper_creds: "username:password"`). Edit with:
 >
-> ```ini
-> [screenscraper]
-> userCreds="username:password"
+> ```sh
+> sops nix/aspects/apps/retro/skyscraper.sops.yaml
 > ```
 
 ______________________________________________________________________

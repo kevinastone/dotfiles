@@ -1,7 +1,9 @@
 { config, ... }:
 let
+  aspects = config.flake.aspects;
   flakeLib = config.flake.lib;
   mkSystems = import ./_systems.nix;
+  skyscraperConfigPath = "/run/secrets/rendered/skyscraper.ini";
 
   mkManage =
     {
@@ -9,7 +11,31 @@ let
       dataDirectory ? "/opt/retro",
     }:
     {
+      includes = [ aspects.sops ];
+
       nixos =
+        { config, ... }:
+        let
+          resolvedUser = if user != null then user else config.system.primaryUser;
+        in
+        {
+          key = "nix/aspects/apps/retro/manage.nix#nixos";
+
+          sops.secrets.screenscraper_creds.sopsFile = ./skyscraper.sops.yaml;
+
+          sops.templates."skyscraper.ini" = {
+            owner = resolvedUser;
+            path = skyscraperConfigPath;
+            content = ''
+              [screenscraper]
+              userCreds="${config.sops.placeholder.screenscraper_creds}"
+            '';
+          };
+
+          systemd.tmpfiles.rules = flakeLib.mkUserDirs config user [ "${dataDirectory}/dats" ];
+        };
+
+      homeManager =
         { config, pkgs, ... }:
         let
           datsJson = pkgs.writeText "retro-dats.json" (
@@ -37,16 +63,15 @@ let
           };
         in
         {
-          key = "nix/aspects/apps/retro/manage.nix#nixos";
-
-          environment.systemPackages = [
+          home.packages = [
             pkgs.igir
             pkgs.mame-tools
             pkgs.skyscraper
             retroManage
           ];
 
-          systemd.tmpfiles.rules = flakeLib.mkUserDirs config user [ "${dataDirectory}/dats" ];
+          home.file.".skyscraper/config.ini".source =
+            config.lib.file.mkOutOfStoreSymlink skyscraperConfigPath;
         };
     };
 in
