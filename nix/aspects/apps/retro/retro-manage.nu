@@ -446,8 +446,9 @@ def "main chd" [
 # Scrape metadata/media and generate ES-DE gamelist.xml using Skyscraper
 def "main scrape" [
     system: string # Target ES-DE system name (e.g. arcade, snes, psx)
-    --source (-s): string = "screenscraper" # Skyscraper scraping source (screenscraper, thegamesdb, mobygames)
+    --source (-s): string = "screenscraper" # Skyscraper scraping source (screenscraper, arcadedb, thegamesdb, mobygames)
     --videos # Download and include gameplay preview videos
+    --refresh # Re-scrape games even if already present in local cache
     --regenerate-only # Skip online scraping and rebuild gamelist/media from local cache
 ] {
     let base = (retro-dir)
@@ -481,6 +482,7 @@ def "main scrape" [
     ])
     let gather_flag_list = (
         []
+        | append (if not $refresh { ["onlymissing"] } else { [] })
         | append (if $unpack { ["unpack"] } else { [] })
         | append (if $videos { ["videos"] } else { [] })
     )
