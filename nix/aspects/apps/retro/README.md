@@ -79,10 +79,24 @@ Default 1G1R filtering:
 
 - Prefers English (`EN`) and region priority `USA,WORLD,EUR`
 - Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
-- Uses `--merge-roms nonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained
+- Uses `--merge-roms fullnonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
 - Pass `--no-1g1r` to disable 1G1R filtering and keep all regions/clones
 
-### 5. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
+### 5. Clean Existing ROMs In-Place (`clean`)
+
+To audit and deduplicate an existing `/opt/retro/roms/<system>` directory (e.g. stripping clones, betas, and unverified ROMs from your current library):
+
+```sh
+# Audit existing ROMs against the DAT without modifying anything
+retro-manage clean arcade --dry-run
+
+# Build a clean 1G1R set and swap it in (keeps the original at /opt/retro/roms/arcade.bak)
+retro-manage clean arcade
+```
+
+Once you've verified everything launches in ES-DE, delete `/opt/retro/roms/<system>.bak`.
+
+### 6. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
 
 ```sh
 # Scrape from ScreenScraper and generate ES-DE media + gamelist.xml

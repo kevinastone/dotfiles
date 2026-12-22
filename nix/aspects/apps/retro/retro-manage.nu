@@ -82,59 +82,40 @@ def "main dats" [
     }
 }
 
-# Verify, deduplicate (1G1R), and sort ROMs into /opt/retro/roms/<system> using igir
-def "main curate" [
-    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
-    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
-    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming)
-    --move # Move verified ROMs instead of copying
-    --dry-run # Test against DAT without writing output files
-    --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
-] {
-    let base = (retro-dir)
-    let input_dir = $input | default (incoming-dir)
-    let output_dir = $base | path join "roms" $system
-
-    let dat_path = if $dat != null {
-        $dat
-    } else {
-        let dats_dir = $base | path join "dats"
-        let candidates = [
-            ($dats_dir | path join $"($system).dat")
-            ($dats_dir | path join $"($system).xml")
-        ]
-        let found = $candidates | where {|p| $p | path exists } | get 0?
-        if $found == null {
-            error make {
-                msg: $"No DAT file found for '($system)'. Run `retro-manage dats ($system)` or pass --dat."
-            }
-        }
-        $found
+def resolve-dat [system: string, dat?: path]: nothing -> string {
+    if $dat != null {
+        return $dat
     }
-
-    if not ($input_dir | path exists) {
-        error make {msg: $"Input directory does not exist: ($input_dir)"}
-    }
-
-    let action = if $dry_run {
-        "test"
-    } else if $move {
-        "move"
-    } else {
-        "copy"
-    }
-
-    mut args = [
-        $action
-        "--dat" $dat_path
-        "--input" $input_dir
+    let dats_dir = (retro-dir) | path join "dats"
+    let candidates = [
+        ($dats_dir | path join $"($system).dat")
+        ($dats_dir | path join $"($system).xml")
     ]
-
-    if not $dry_run {
-        mkdir $output_dir
-        $args = ($args | append ["--output" $output_dir])
+    let found = $candidates | where {|p| $p | path exists } | get 0?
+    if $found == null {
+        error make {
+            msg: $"No DAT file found for '($system)'. Run `retro-manage dats ($system)` or pass --dat."
+        }
     }
+    $found
+}
 
+def is-headered [system: string]: nothing -> bool {
+    $system in ["atari7800" "atarilynx" "nes" "snes"]
+}
+
+def igir-filter-args [system: string, no_1g1r: bool, verify: bool]: nothing -> list<string> {
+    let headered = is-headered $system
+    mut args = []
+    if not $verify and not $headered {
+        $args = ($args | append ["--input-checksum-quick"])
+    }
+    if $headered {
+        $args = ($args | append ["--header" "**/*"])
+    }
+    if $system == "snes" {
+        $args = ($args | append ["--remove-headers" "smc"])
+    }
     if not $no_1g1r {
         $args = ($args | append [
             "--single"
@@ -145,19 +126,154 @@ def "main curate" [
             "--no-bios"
             "--no-device"
             "--no-unlicensed"
-            "--no-demo"
-            "--no-beta"
-            "--no-proto"
-            "--no-sample"
+            "--only-retail"
         ])
     }
-
     if $system in ["arcade" "neogeo"] {
-        $args = ($args | append ["--merge-roms" "nonmerged"])
+        $args = ($args | append ["--merge-roms" "fullnonmerged"])
     }
+    $args
+}
+
+def run-dry-run-report [
+    system: string
+    dat_path: path
+    input_dir: path
+    filter_args: list<string>
+] {
+    let report = mktemp --suffix .csv
+    if (is-headered $system) {
+        print $"Note: igir `report` does not inspect headers inside .zip archives; headered ($system) ROMs inside .zip files will still be matched when running without --dry-run."
+    }
+    let args = [
+        "report"
+        "--dat" $dat_path
+        "--input" $input_dir
+        "--report-output" $report
+        ...$filter_args
+    ]
+    print $"Running: igir ($args | str join ' ')"
+    try {
+        ^igir ...$args
+        if ($report | path exists) {
+            let summary = (
+                open $report
+                | group-by Status
+                | transpose status rows
+                | update rows { length }
+                | rename status count
+                | sort-by status
+            )
+            print ""
+            print ($summary | table)
+        }
+    } catch {|err|
+        rm -f $report
+        error make $err
+    }
+    rm -f $report
+}
+
+# Verify, deduplicate (1G1R), and sort new ROMs into /opt/retro/roms/<system> using igir
+def "main curate" [
+    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
+    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
+    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming)
+    --move # Move verified ROMs instead of copying
+    --dry-run # Audit against DAT without writing output files
+    --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
+    --verify # Decompress archives to compute full SHA-1 checksums (slower)
+] {
+    let base = (retro-dir)
+    let input_dir = $input | default (incoming-dir)
+    let output_dir = $base | path join "roms" $system
+    let dat_path = resolve-dat $system $dat
+
+    if not ($input_dir | path exists) {
+        error make {msg: $"Input directory does not exist: ($input_dir)"}
+    }
+
+    let filter_args = igir-filter-args $system $no_1g1r $verify
+
+    if $dry_run {
+        run-dry-run-report $system $dat_path $input_dir $filter_args
+        return
+    }
+
+    let action = if $move { "move" } else { "copy" }
+    let cmds = if (is-headered $system) { [$action "zip"] } else { [$action] }
+    mkdir $output_dir
+    let args = [
+        ...$cmds
+        "--dat" $dat_path
+        "--input" $input_dir
+        "--output" $output_dir
+        ...$filter_args
+    ]
 
     print $"Running: igir ($args | str join ' ')"
     ^igir ...$args
+}
+
+# Audit and clean an existing /opt/retro/roms/<system> directory in-place (keeps a .bak copy)
+def "main clean" [
+    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
+    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
+    --dry-run # Audit existing ROMs against the DAT without modifying anything
+    --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
+    --verify # Decompress archives to compute full SHA-1 checksums (slower)
+] {
+    let roms_root = (retro-dir) | path join "roms"
+    let rom_dir = $roms_root | path join $system
+    let dat_path = resolve-dat $system $dat
+
+    if not ($rom_dir | path exists) {
+        error make {msg: $"ROM directory does not exist: ($rom_dir)"}
+    }
+
+    let filter_args = igir-filter-args $system $no_1g1r $verify
+
+    if $dry_run {
+        run-dry-run-report $system $dat_path $rom_dir $filter_args
+        return
+    }
+
+    let staging_dir = $roms_root | path join $"($system).clean"
+    let backup_dir = $roms_root | path join $"($system).bak"
+
+    if ($backup_dir | path exists) {
+        error make {
+            msg: $"Backup directory already exists: ($backup_dir). Remove or restore it before cleaning again."
+        }
+    }
+    if ($staging_dir | path exists) {
+        rm -rf $staging_dir
+    }
+
+    mkdir $staging_dir
+    let cmds = if (is-headered $system) { ["copy" "zip"] } else { ["copy"] }
+    let args = [
+        ...$cmds
+        "--dat" $dat_path
+        "--input" $rom_dir
+        "--output" $staging_dir
+        ...$filter_args
+    ]
+    print $"Running: igir ($args | str join ' ')"
+    ^igir ...$args
+
+    let before_count = ls $rom_dir | where type == file | length
+    let after_count = ls $staging_dir | where type == file | length
+    let before_size = ^du -sh $rom_dir | split row "\t" | first
+    let after_size = ^du -sh $staging_dir | split row "\t" | first
+
+    mv $rom_dir $backup_dir
+    mv $staging_dir $rom_dir
+
+    print ""
+    print $"Cleaned ($system): ($before_count) files \(($before_size)\) -> ($after_count) files \(($after_size)\)"
+    print $"Previous ROMs kept at: ($backup_dir)"
+    print $"Once verified in ES-DE, remove backup with: rm -rf ($backup_dir)"
 }
 
 # Compress .cue and .gdi disc images to single-file .chd using chdman
