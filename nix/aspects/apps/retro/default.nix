@@ -75,7 +75,34 @@ let
       '';
     in
     pkgs.retroarch-bare.wrapper {
-      cores = pkgs.retroarch-full.cores;
+      cores = with pkgs.libretro; [
+        # keep-sorted start
+        beetle-lynx
+        beetle-ngp
+        beetle-pce-fast
+        beetle-psx-hw
+        beetle-saturn
+        bsnes
+        fbneo
+        fceumm
+        flycast
+        gambatte
+        genesis-plus-gx
+        mame
+        mame2003-plus
+        melonds
+        mesen
+        mgba
+        mupen64plus
+        picodrive
+        ppsspp
+        prosystem
+        sameboy
+        snes9x
+        stella
+        swanstation
+        # keep-sorted end
+      ];
       settings = {
         audio_driver = "pulse";
         config_save_on_exit = "false";
