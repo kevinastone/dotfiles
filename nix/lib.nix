@@ -6,37 +6,41 @@
     description = "Shared flake library helpers";
   };
 
-  config.flake.lib.writeNuBin =
-    pkgs:
-    {
-      script,
-      name ? lib.removeSuffix ".nu" (baseNameOf script),
-      runtimeInputs ? [ ],
-      env ? { },
-    }:
-    let
-      makeWrapperArgs =
-        lib.optionals (runtimeInputs != [ ]) [
-          "--prefix"
-          "PATH"
-          ":"
-          (lib.makeBinPath runtimeInputs)
-        ]
-        ++ lib.concatLists (
-          lib.mapAttrsToList (k: v: [
-            "--set"
-            k
-            v
-          ]) env
+  config.flake.lib = {
+    sshKeyFiles = lib.fileset.toList (lib.fileset.fileFilter (file: file.hasExt "pub") ./keys);
+
+    writeNuBin =
+      pkgs:
+      {
+        script,
+        name ? lib.removeSuffix ".nu" (baseNameOf script),
+        runtimeInputs ? [ ],
+        env ? { },
+      }:
+      let
+        makeWrapperArgs =
+          lib.optionals (runtimeInputs != [ ]) [
+            "--prefix"
+            "PATH"
+            ":"
+            (lib.makeBinPath runtimeInputs)
+          ]
+          ++ lib.concatLists (
+            lib.mapAttrsToList (k: v: [
+              "--set"
+              k
+              v
+            ]) env
+          );
+        writer = pkgs.writers.makeScriptWriter (
+          {
+            interpreter = "${pkgs.nushell}/bin/nu";
+          }
+          // lib.optionalAttrs (makeWrapperArgs != [ ]) {
+            inherit makeWrapperArgs;
+          }
         );
-      writer = pkgs.writers.makeScriptWriter (
-        {
-          interpreter = "${pkgs.nushell}/bin/nu";
-        }
-        // lib.optionalAttrs (makeWrapperArgs != [ ]) {
-          inherit makeWrapperArgs;
-        }
-      );
-    in
-    writer "/bin/${name}" (builtins.readFile script);
+      in
+      writer "/bin/${name}" (builtins.readFile script);
+  };
 }

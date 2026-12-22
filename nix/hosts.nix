@@ -82,6 +82,7 @@ let
     inputs.nix-darwin.lib.darwinSystem {
       specialArgs = {
         inherit (inputs) nixpkgs;
+        inherit (config.flake.lib) sshKeyFiles;
       };
       modules =
         resolveClass "darwin" allOsAspects
@@ -110,6 +111,7 @@ let
     inputs.nixpkgs.lib.nixosSystem {
       specialArgs = {
         inherit (inputs) nixpkgs;
+        inherit (config.flake.lib) sshKeyFiles;
       };
       modules =
         resolveClass "nixos" allOsAspects

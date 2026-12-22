@@ -1,7 +1,9 @@
-{ config, lib, ... }:
-let
-  keyFiles = lib.fileset.toList (lib.fileset.fileFilter (file: file.hasExt "pub") ../keys);
-in
+{
+  config,
+  lib,
+  sshKeyFiles,
+  ...
+}:
 {
   services.openssh = {
     enable = true;
@@ -11,5 +13,5 @@ in
     };
   };
 
-  users.users.${config.system.primaryUser}.openssh.authorizedKeys.keyFiles = keyFiles;
+  users.users.${config.system.primaryUser}.openssh.authorizedKeys.keyFiles = sshKeyFiles;
 }
