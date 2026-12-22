@@ -1,5 +1,48 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
+  mkEsSettings =
+    pkgs: settings:
+    let
+      renderEntry =
+        name: value:
+        if builtins.isBool value then
+          ''<bool name="${name}" value="${lib.boolToString value}" />''
+        else if builtins.isInt value then
+          ''<int name="${name}" value="${toString value}" />''
+        else
+          ''<string name="${name}" value="${lib.escapeXML value}" />'';
+    in
+    pkgs.writeText "es_settings.xml" (
+      ''
+        <?xml version="1.0"?>
+      ''
+      + lib.concatStringsSep "\n" (lib.mapAttrsToList renderEntry settings)
+      + "\n"
+    );
+
+  mkEsSystems =
+    pkgs: systems:
+    (pkgs.formats.xml { }).generate "es_systems.xml" {
+      systemList.system = map (sys: {
+        inherit (sys)
+          name
+          fullname
+          path
+          platform
+          theme
+          ;
+        extension = lib.concatStringsSep " " sys.extensions;
+        command = map (cmd: {
+          "@label" = cmd.label;
+          "#text" =
+            if cmd ? core then
+              "%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/${cmd.core}_libretro.so %ROM%"
+            else
+              cmd.command;
+        }) sys.commands;
+      }) systems;
+    };
+
   mkRetroarch =
     pkgs: romDirectory:
     let
@@ -103,16 +146,80 @@ let
         { pkgs, ... }:
         let
           retroarch = mkRetroarch pkgs romDirectory;
-          esSettings = pkgs.writeText "es_settings.xml" (
-            builtins.replaceStrings [ ''value="/opt/roms"'' ] [ ''value="${romDirectory}"'' ] (
-              builtins.readFile ./es_settings.xml
-            )
-          );
+
+          esSettings = mkEsSettings pkgs {
+            # keep-sorted start
+            ApplicationUpdaterFrequency = "never";
+            CollectionSystemsAuto = "favorites,recent";
+            CreatePlaceholderSystemDirectories = false;
+            MediaViewerVideoAudio = false;
+            ROMDirectory = romDirectory;
+            ScreensaverVideoAudio = false;
+            ShowHiddenFiles = true;
+            ShowHiddenGames = true;
+            Theme = "linear-es-de";
+            ThemeVariant = "textlistWithVideos";
+            ViewsVideoAudio = false;
+            # keep-sorted end
+          };
+
+          esSystems = mkEsSystems pkgs [
+            {
+              name = "arcade";
+              fullname = "Arcade";
+              path = "%ROMPATH%/arcade";
+              extensions = [
+                ".acgame"
+                ".arcadedef"
+                ".cmd"
+                ".CMD"
+                ".desktop"
+                ".gam"
+                ".GAM"
+                ".lindbergh"
+                ".neo"
+                ".NEO"
+                ".sh"
+                ".7z"
+                ".7Z"
+                ".zip"
+                ".ZIP"
+              ];
+              commands = [
+                {
+                  label = "MAME 2016";
+                  core = "mame2016";
+                }
+                {
+                  label = "FinalBurn Neo";
+                  core = "fbneo";
+                }
+                {
+                  label = "MAME 2003-Plus";
+                  core = "mame2003_plus";
+                }
+                {
+                  label = "MAME - Current";
+                  core = "mame";
+                }
+                {
+                  label = "MAME 2010";
+                  core = "mame2010";
+                }
+                {
+                  label = "FB Alpha 2012";
+                  core = "fbalpha2012";
+                }
+              ];
+              platform = "arcade";
+              theme = "arcade";
+            }
+          ];
         in
         {
           home.file = {
             "ES-DE/controllers/es_controller_mappings.cfg".source = ./es_controller_mappings.cfg;
-            "ES-DE/custom_systems/es_systems.xml".source = ./es_systems.xml;
+            "ES-DE/custom_systems/es_systems.xml".source = esSystems;
             "ES-DE/settings/es_settings.xml".source = esSettings;
           };
 
