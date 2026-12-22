@@ -1,0 +1,142 @@
+# Retro Gaming & ROM Management (`retro-manage`)
+
+This aspect configures **ES-DE** (running inside **Cage** on `tty1`), **RetroArch** with pinned libretro cores, and the **`retro-manage`** CLI for curating ROMs, compressing disc images, and scraping artwork/gamelists directly on the host.
+
+## Directory Layout
+
+All persistent game data lives under `/opt/retro` (backed up via `rclone-backup`):
+
+| Path | Managed By | Purpose |
+| --- | --- | --- |
+| `/opt/retro/roms/<system>` | `es-de.nix` | Curated ROMs (matches system names in [`_systems.nix`](./_systems.nix)) |
+| `/opt/retro/bios` | `retroarch.nix` | RetroArch `system_directory` (BIOS files, MAME samples) |
+| `/opt/retro/saves` | `retroarch.nix` | Per-game battery/memory card saves (sorted by core) |
+| `/opt/retro/states` | `retroarch.nix` | Save states (sorted by core) |
+| `/opt/retro/media/<system>` | `es-de.nix` | ES-DE scraped artwork & preview videos (`MediaDirectory`) |
+| `/opt/retro/gamelists/<system>` | `es-de.nix` | ES-DE `gamelist.xml` files (symlinked from `~/ES-DE/gamelists`) |
+| `/opt/retro/dats` | `manage.nix` | Official DAT/XML files used by `igir` for verification |
+
+Scratch directories live outside `/opt/retro` so `rclone-backup` doesn't upload raw archives or duplicate scraper caches:
+
+- `~/retro-incoming` — default input folder for raw/unverified ROM downloads
+- `~/.cache/skyscraper` — persistent Skyscraper cache (allows instant gamelist/media regeneration without re-scraping)
+
+______________________________________________________________________
+
+## `retro-manage` CLI
+
+Run `retro-manage --help` or `retro-manage <subcommand> --help` on the host for full flag details.
+
+### 1. Check Status
+
+```sh
+retro-manage status
+```
+
+Prints disk usage for each `/opt/retro/*` directory plus per-system ROM counts and sizes.
+
+### 2. Download Official DAT Files
+
+```sh
+# Download DATs for all 24 configured systems into /opt/retro/dats/
+retro-manage dats
+
+# Download a single system's DAT
+retro-manage dats snes
+retro-manage dats arcade
+```
+
+DAT URLs are defined alongside each system in [`_systems.nix`](./_systems.nix) (MAME 2003-Plus for `arcade`, FBNeo for `neogeo`, No-Intro for cartridge consoles, Redump for disc consoles).
+
+### 3. Compress Disc Images to `.chd` (Optional)
+
+For disc-based systems (`psx`, `saturn`, `dreamcast`, `segacd`, `pcengine`), compress `.cue`/`.gdi` dumps into single-file `.chd` archives before curating:
+
+```sh
+# Recursively scan ~/retro-incoming (or pass a custom path)
+retro-manage chd
+retro-manage chd /path/to/psx-dumps
+```
+
+Existing `.chd` files are skipped automatically.
+
+### 4. Verify & Curate ROMs (`igir`)
+
+```sh
+# Dry-run against the DAT without writing files
+retro-manage curate snes --dry-run
+
+# Copy verified 1G1R ROMs from ~/retro-incoming -> /opt/retro/roms/snes
+retro-manage curate snes
+
+# Move instead of copy, or specify a custom input directory / DAT
+retro-manage curate psx --move
+retro-manage curate arcade --input /opt/retro/roms/arcade --dry-run
+retro-manage curate arcade --dat /opt/retro/dats/fbneo.dat
+```
+
+Default 1G1R filtering:
+
+- Prefers English (`EN`) and region priority `USA,WORLD,EUR`
+- Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
+- Uses `--merge-roms nonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained
+- Pass `--no-1g1r` to disable 1G1R filtering and keep all regions/clones
+
+### 5. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
+
+```sh
+# Scrape from ScreenScraper and generate ES-DE media + gamelist.xml
+retro-manage scrape snes
+
+# Include gameplay preview videos
+retro-manage scrape snes --videos
+
+# Use an alternate source (screenscraper, thegamesdb, mobygames)
+retro-manage scrape arcade --source thegamesdb
+
+# Rebuild gamelist.xml and media from local cache without hitting the network
+retro-manage scrape snes --regenerate-only
+```
+
+> **ScreenScraper credentials:** For higher daily scrape limits and faster threads, add your free ScreenScraper account to `~/.skyscraper/config.ini`:
+>
+> ```ini
+> [screenscraper]
+> userCreds="username:password"
+> ```
+
+______________________________________________________________________
+
+## Typical End-to-End Workflow
+
+```sh
+# 1. Copy raw ROMs to ~/retro-incoming (e.g. via rsync/scp from your laptop)
+# 2. Ensure DATs are downloaded
+retro-manage dats snes
+
+# 3. Compress disc dumps if applicable
+retro-manage chd
+
+# 4. Dry-run and curate
+retro-manage curate snes --dry-run
+retro-manage curate snes
+
+# 5. Scrape metadata, artwork, and videos for ES-DE
+retro-manage scrape snes --videos
+
+# 6. Restart ES-DE to pick up new games (if running)
+sudo systemctl restart cage-tty1
+
+# 7. Back up /opt/retro when satisfied
+rclone-backup
+```
+
+______________________________________________________________________
+
+## Adding or Changing Systems & Cores
+
+All systems, libretro cores, file extensions, and DAT URLs live in a single registry: [`_systems.nix`](./_systems.nix).
+
+- [`retroarch.nix`](./retroarch.nix) automatically installs the deduplicated set of cores referenced by `_systems.nix`.
+- [`es-de.nix`](./es-de.nix) automatically generates `ES-DE/custom_systems/es_systems.xml` from `_systems.nix`.
+- [`manage.nix`](./manage.nix) automatically exports the DAT URL map to `retro-manage dats`.
