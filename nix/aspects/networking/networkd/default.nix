@@ -19,6 +19,9 @@
 
       networking.firewall.allowedUDPPorts = [ 5353 ];
 
+      # Don't block boot/deploys waiting for unplugged interfaces (e.g. wired NIC on Wi-Fi hosts)
+      systemd.network.wait-online.anyInterface = true;
+
       systemd.network.networks."40-wired" = {
         matchConfig.Name = "en* eth*";
         networkConfig = {
