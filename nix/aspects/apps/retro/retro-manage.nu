@@ -164,7 +164,27 @@ def is-headered [system: string]: nothing -> bool {
     $system in ["atari7800" "atarilynx" "nes" "snes"]
 }
 
-def igir-filter-args [system: string, no_1g1r: bool, verify: bool]: nothing -> list<string> {
+def build-arcade-exclude-file [dat_path: path]: nothing -> string {
+    let junk = "(?i)(mahjong|mah-jong|quiz|casino|poker|pachinko|hanafuda|shogi|trivia|blackjack|roulette|slot machine|fruit machine|bingo|solitaire|crossword|chess|checkers|reversi|othello|medal|adult|strip|hentai|erotic)"
+    let excluded = (
+        open --raw $dat_path
+        | parse -r '(?s)<game name="([^"]+)"[^>]*>\s*<description>([^<]+)</description>'
+        | where capture1 =~ $junk
+        | each {|row| $"^($row.capture0)$" }
+        | str join "\n"
+    )
+    let tmp = mktemp --suffix .txt
+    $excluded | save --force $tmp
+    $tmp
+}
+
+def igir-filter-args [
+    system: string
+    no_1g1r: bool
+    verify: bool
+    filter?: path
+    exclude_file?: path
+]: nothing -> list<string> {
     let headered = is-headered $system
     mut args = []
     if not $verify and not $headered {
@@ -188,6 +208,19 @@ def igir-filter-args [system: string, no_1g1r: bool, verify: bool]: nothing -> l
             "--no-unlicensed"
             "--only-retail"
         ])
+        if $exclude_file != null {
+            $args = ($args | append ["--filter-regex-exclude" $exclude_file])
+        } else if $system not-in ["arcade" "fbneo" "neogeo"] {
+            $args = ($args | append [
+                "--filter-language"
+                "EN"
+                "--filter-region"
+                "USA,WORLD,EUR"
+            ])
+        }
+    }
+    if $filter != null {
+        $args = ($args | append ["--filter-regex" $filter])
     }
     if $system in ["arcade" "fbneo" "neogeo"] {
         $args = ($args | append ["--merge-roms" "fullnonmerged"])
@@ -241,8 +274,9 @@ def "main curate" [
     --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming)
     --move # Move verified ROMs instead of copying
     --dry-run # Audit against DAT without writing output files
-    --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
+    --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
+    --filter (-f): path # Optional regex/title allowlist file (one pattern per line)
 ] {
     let base = (retro-dir)
     let input_dir = if $input != null {
@@ -258,26 +292,41 @@ def "main curate" [
         error make {msg: $"Input directory does not exist: ($input_dir)"}
     }
 
-    let filter_args = igir-filter-args $system $no_1g1r $verify
-
-    if $dry_run {
-        run-dry-run-report $system $dat_path $input_dir $filter_args
-        return
+    let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
+        build-arcade-exclude-file $dat_path
+    } else {
+        null
     }
+    let filter_args = igir-filter-args $system $no_1g1r $verify $filter $exclude_file
 
-    let action = if $move { "move" } else { "copy" }
-    let cmds = if (is-headered $system) { [$action "zip"] } else { [$action] }
-    mkdir $output_dir
-    let args = [
-        ...$cmds
-        "--dat" $dat_path
-        "--input" $input_dir
-        "--output" $output_dir
-        ...$filter_args
-    ]
+    try {
+        if $dry_run {
+            (run-dry-run-report
+                $system
+                $dat_path
+                $input_dir
+                $filter_args
+            )
+        } else {
+            let action = if $move { "move" } else { "copy" }
+            let cmds = if (is-headered $system) { [$action "zip"] } else { [$action] }
+            mkdir $output_dir
+            let args = [
+                ...$cmds
+                "--dat" $dat_path
+                "--input" $input_dir
+                "--output" $output_dir
+                ...$filter_args
+            ]
 
-    print $"Running: igir ($args | str join ' ')"
-    ^igir ...$args
+            print $"Running: igir ($args | str join ' ')"
+            ^igir ...$args
+        }
+    } catch {|err|
+        if $exclude_file != null { rm -f $exclude_file }
+        error make $err
+    }
+    if $exclude_file != null { rm -f $exclude_file }
 }
 
 # Audit and clean an existing /opt/retro/roms/<system> directory in-place (keeps a .bak copy)
@@ -285,8 +334,9 @@ def "main clean" [
     system: string # Target ES-DE system name (e.g. arcade, snes, psx)
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
     --dry-run # Audit existing ROMs against the DAT without modifying anything
-    --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
+    --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
+    --filter (-f): path # Optional regex/title allowlist file (one pattern per line)
 ] {
     let roms_root = (retro-dir) | path join "roms"
     let rom_dir = $roms_root | path join $system
@@ -296,10 +346,26 @@ def "main clean" [
         error make {msg: $"ROM directory does not exist: ($rom_dir)"}
     }
 
-    let filter_args = igir-filter-args $system $no_1g1r $verify
+    let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
+        build-arcade-exclude-file $dat_path
+    } else {
+        null
+    }
+    let filter_args = igir-filter-args $system $no_1g1r $verify $filter $exclude_file
 
     if $dry_run {
-        run-dry-run-report $system $dat_path $rom_dir $filter_args
+        try {
+            (run-dry-run-report
+                $system
+                $dat_path
+                $rom_dir
+                $filter_args
+            )
+        } catch {|err|
+            if $exclude_file != null { rm -f $exclude_file }
+            error make $err
+        }
+        if $exclude_file != null { rm -f $exclude_file }
         return
     }
 
@@ -307,6 +373,7 @@ def "main clean" [
     let backup_dir = $roms_root | path join $"($system).bak"
 
     if ($backup_dir | path exists) {
+        if $exclude_file != null { rm -f $exclude_file }
         error make {
             msg: $"Backup directory already exists: ($backup_dir). Remove or restore it before cleaning again."
         }
@@ -325,7 +392,13 @@ def "main clean" [
         ...$filter_args
     ]
     print $"Running: igir ($args | str join ' ')"
-    ^igir ...$args
+    try {
+        ^igir ...$args
+    } catch {|err|
+        if $exclude_file != null { rm -f $exclude_file }
+        error make $err
+    }
+    if $exclude_file != null { rm -f $exclude_file }
 
     let before_count = ls $rom_dir | where type == file | length
     let after_count = ls $staging_dir | where type == file | length

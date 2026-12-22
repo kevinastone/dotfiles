@@ -91,10 +91,11 @@ retro-manage curate arcade --dat /opt/retro/dats/fbneo.dat
 
 Default 1G1R filtering:
 
-- Prefers English (`EN`) and region priority `USA,WORLD,EUR`
+- Prefers English (`EN`) and region priority `USA,WORLD,EUR` (and excludes non-English / Japan-only releases on console/handheld systems)
 - Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
-- Uses `--merge-roms fullnonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
-- Pass `--no-1g1r` to disable 1G1R filtering and keep all regions/clones
+- For `arcade` and `fbneo`, excludes mahjong, quiz, casino, poker, pachinko, hanafuda, shogi, trivia, and tabletop/gambling titles
+- Uses `--merge-roms fullnonmerged` for `arcade`, `fbneo`, and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
+- Pass `--filter <file>` to restrict to a custom regex/title allowlist (one pattern per line), or `--no-1g1r` to disable filtering
 
 ### 6. Clean Existing ROMs In-Place (`clean`)
 
