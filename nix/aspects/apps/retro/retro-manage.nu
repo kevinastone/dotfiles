@@ -330,13 +330,34 @@ def "main scrape" [
         _ => $system
     }
 
-    let video_flags = if $videos { ["--flags" "videos"] } else { [] }
+    let unpack = $source == "screenscraper" and ($system not-in [
+        "arcade"
+        "dreamcast"
+        "neogeo"
+        "psp"
+        "psx"
+        "saturn"
+        "segacd"
+    ])
+    let gather_flag_list = (
+        []
+        | append (if $unpack { ["unpack"] } else { [] })
+        | append (if $videos { ["videos"] } else { [] })
+    )
+    let gather_flags = if ($gather_flag_list | is-not-empty) {
+        [
+            "--flags" ($gather_flag_list | str join ",")
+        ]
+    } else {
+        []
+    }
+    let generate_flags = if $videos { ["--flags" "videos"] } else { [] }
 
     if not $regenerate_only {
         print $"Scraping ($system) \(platform: ($platform)\) from ($source)..."
-        ^Skyscraper -p $platform -s $source -i $rom_dir -d $cache_dir ...$video_flags
+        ^Skyscraper -p $platform -s $source -i $rom_dir -d $cache_dir ...$gather_flags
     }
 
     print $"Generating ES-DE media and gamelist for ($system)..."
-    ^Skyscraper -p $platform -f esde -i $rom_dir -d $cache_dir -g $gamelist_dir -o $media_dir ...$video_flags
+    ^Skyscraper -p $platform -f esde -i $rom_dir -d $cache_dir -g $gamelist_dir -o $media_dir ...$generate_flags
 }
