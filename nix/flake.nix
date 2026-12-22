@@ -6,8 +6,9 @@
     ./colmena.nix
     ./devShell.nix
     ./hosts.nix
+    ./lib.nix
     ./packages
-    ./provision.nix
+    ./provision
     # keep-sorted end
   ];
 

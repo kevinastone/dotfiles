@@ -1,6 +1,6 @@
-{ lib, ... }:
+{ config, ... }:
 let
-  inherit (import ../../_lib.nix { inherit lib; }) writeNuBin;
+  inherit (config.flake.lib) writeNuBin;
 in
 {
   flake.aspects.media.homeManager =

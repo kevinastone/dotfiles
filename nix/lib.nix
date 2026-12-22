@@ -1,6 +1,12 @@
-{ lib }:
+{ lib, ... }:
 {
-  writeNuBin =
+  options.flake.lib = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.raw;
+    default = { };
+    description = "Shared flake library helpers";
+  };
+
+  config.flake.lib.writeNuBin =
     pkgs:
     {
       script,
