@@ -4,6 +4,7 @@ let
   flakeLib = config.flake.lib;
   mkSystems = import ./_systems.nix;
   skyscraperConfigPath = "/run/secrets/rendered/skyscraper.ini";
+  sourcesConfigPath = "/run/secrets/retro-sources.yaml";
 
   mkManage =
     {
@@ -21,7 +22,15 @@ let
         {
           key = "nix/aspects/apps/retro/manage.nix#nixos";
 
-          sops.secrets.screenscraper_creds.sopsFile = ./skyscraper.sops.yaml;
+          sops.secrets = {
+            screenscraper_creds.sopsFile = ./skyscraper.sops.yaml;
+            retro_sources = {
+              sopsFile = ./sources.sops.yaml;
+              key = "";
+              owner = resolvedUser;
+              path = sourcesConfigPath;
+            };
+          };
 
           sops.templates."skyscraper.ini" = {
             owner = resolvedUser;
@@ -74,6 +83,9 @@ let
 
           home.file.".skyscraper/config.ini".source =
             config.lib.file.mkOutOfStoreSymlink skyscraperConfigPath;
+
+          xdg.configFile."retro-manage/sources.yaml".source =
+            config.lib.file.mkOutOfStoreSymlink sourcesConfigPath;
         };
     };
 in

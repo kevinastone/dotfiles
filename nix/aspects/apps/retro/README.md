@@ -41,6 +41,12 @@ Prints disk usage for each `/opt/retro/*` directory plus per-system ROM counts a
 # Download a direct URL, magnet link, or local .torrent file into ~/retro-incoming
 retro-manage fetch /path/to/archive.torrent
 retro-manage fetch https://example.com/homebrew-pack.zip --output ~/retro-incoming/nes
+
+# Or define reusable aliases via sops-nix in sources.sops.yaml (linked to ~/.config/retro-manage/sources.yaml):
+#   sops nix/aspects/apps/retro/sources.sops.yaml
+#   fbneo: "https://..."
+retro-manage fetch --list
+retro-manage fetch fbneo
 ```
 
 ### 3. Download Official DAT Files

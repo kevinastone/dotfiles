@@ -50,19 +50,60 @@ def "main status" [] {
     }
 }
 
-# Download a URL, magnet link, or local .torrent file into ~/retro-incoming using aria2c
+def sources-file []: nothing -> string {
+    $env.HOME | path join ".config" "retro-manage" "sources.yaml"
+}
+
+# Download a URL, magnet link, local .torrent file, or configured alias into ~/retro-incoming using aria2c
 def "main fetch" [
-    source: string # HTTP/HTTPS URL, magnet URI, or path to a local .torrent file
+    source?: string # Alias from ~/.config/retro-manage/sources.yaml, HTTP/HTTPS URL, magnet URI, or local .torrent path
     --output (-o): path # Destination directory (defaults to ~/retro-incoming)
     --seed-time: int = 0 # Minutes to seed after torrent download completes (0 = exit immediately)
+    --list (-l) # List configured source aliases
 ] {
-    let out_dir = $output | default (incoming-dir)
+    let cfg = (sources-file)
+    let aliases = if ($cfg | path exists) { open $cfg } else { {} }
+
+    if $list or ($source == null) {
+        if ($aliases | is-empty) {
+            print $"No aliases configured. Add `alias: \"url\"` entries via `sops nix/aspects/apps/retro/sources.sops.yaml`."
+        } else {
+            print (
+                $aliases
+                | transpose alias target
+                | sort-by alias
+                | table
+            )
+        }
+        return
+    }
+
+    let is_alias = $source in ($aliases | columns)
+    let resolved = if $is_alias {
+        let target = $aliases | get $source
+        print $"Resolved alias '($source)' -> ($target)"
+        $target
+    } else if ($source | str starts-with "http://") or ($source | str starts-with "https://") or ($source | str starts-with "magnet:") or ($source | path exists) {
+        $source
+    } else {
+        error make {
+            msg: $"Unknown source or alias '($source)'. Add it to ($cfg) or pass a valid URL, magnet URI, or file path."
+        }
+    }
+
+    let out_dir = if $output != null {
+        $output
+    } else if $is_alias {
+        (incoming-dir) | path join $source
+    } else {
+        (incoming-dir)
+    }
     mkdir $out_dir
 
     let args = [
         "--continue=true" $"--dir=($out_dir)"
         $"--seed-time=($seed_time)"
-        "--summary-interval=10" $source
+        "--summary-interval=10" $resolved
     ]
 
     print $"Fetching into ($out_dir)..."
@@ -197,14 +238,19 @@ def run-dry-run-report [
 def "main curate" [
     system: string # Target ES-DE system name (e.g. arcade, snes, psx)
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
-    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming)
+    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming)
     --move # Move verified ROMs instead of copying
     --dry-run # Audit against DAT without writing output files
     --no-1g1r # Disable 1G1R filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
 ] {
     let base = (retro-dir)
-    let input_dir = $input | default (incoming-dir)
+    let input_dir = if $input != null {
+        $input
+    } else {
+        let sys_incoming = (incoming-dir) | path join $system
+        if ($sys_incoming | path exists) { $sys_incoming } else { (incoming-dir) }
+    }
     let output_dir = $base | path join "roms" $system
     let dat_path = resolve-dat $system $dat
 
