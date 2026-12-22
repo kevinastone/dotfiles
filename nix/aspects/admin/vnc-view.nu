@@ -6,7 +6,7 @@ def main [
     --port (-p): int = 6080 # Local HTTP/WebSocket port for noVNC
     --resize (-r): string = "scale" # noVNC resize mode (scale, remote, off)
 ] {
-    let url = $"http://127.0.0.1:($port)/vnc.html?autoconnect=true&resize=($resize)"
+    let url = $"http://127.0.0.1:($port)/vnc.html?autoconnect=true&reconnect=true&reconnect_delay=1000&resize=($resize)"
     let opener = if (sys host).name == "Darwin" { "open" } else { "xdg-open" }
 
     print $"Bridging ($target) -> ($url) \(Ctrl+C to stop\)"
