@@ -1,8 +1,10 @@
 { config, lib, ... }:
 let
-  mkSystems = import ./_systems.nix;
-  mkRetroarch = import ./_retroarch.nix;
+  flakeLib = config.flake.lib;
   mkEsDe = import ./_es-de.nix;
+  mkManage = import ./_manage.nix;
+  mkRetroarch = import ./_retroarch.nix;
+  mkSystems = import ./_systems.nix;
 
   mkRetro =
     {
@@ -18,6 +20,9 @@ let
           inherit user;
           program = pkgs: "${pkgs.es-de}/bin/es-de";
           environment.SDL_VIDEODRIVER = "wayland";
+        })
+        (mkManage {
+          inherit flakeLib user dataDirectory;
         })
       ];
 
