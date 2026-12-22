@@ -8,7 +8,7 @@
         iperf2
         iperf3
         siege
-        virt-viewer # alternative vnc-viewer (remote-viewer)
+        tigervnc
         # keep-sorted end
       ];
     };
