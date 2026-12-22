@@ -89,6 +89,7 @@ let
             ScreensaverVideoAudio = false;
             ShowHiddenFiles = true;
             ShowHiddenGames = true;
+            ShowQuitMenu = true;
             Theme = "linear-es-de";
             ThemeVariant = "textlistWithVideos";
             ViewsVideoAudio = false;
