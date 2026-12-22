@@ -23,6 +23,7 @@ in
       (disko._.single-disk "/dev/nvme0n1")
       (k8s-cluster._.node hostName)
       hardware._.amd
+      iperf3
       otlp
       otlp._.proxy
       # keep-sorted end
