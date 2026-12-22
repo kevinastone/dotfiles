@@ -35,6 +35,10 @@ in
     modules = [
       {
         networking.firewall.enable = true;
+        systemd.settings.Manager = {
+          RebootWatchdogSec = "2m";
+          RuntimeWatchdogSec = "30s";
+        };
         time.timeZone = "America/Chicago";
       }
     ];
