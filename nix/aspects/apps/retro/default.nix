@@ -187,16 +187,16 @@ let
               ];
               commands = [
                 {
-                  label = "MAME 2016";
-                  core = "mame2016";
+                  label = "MAME 2003-Plus";
+                  core = "mame2003_plus";
                 }
                 {
                   label = "FinalBurn Neo";
                   core = "fbneo";
                 }
                 {
-                  label = "MAME 2003-Plus";
-                  core = "mame2003_plus";
+                  label = "MAME 2016";
+                  core = "mame2016";
                 }
                 {
                   label = "MAME - Current";
