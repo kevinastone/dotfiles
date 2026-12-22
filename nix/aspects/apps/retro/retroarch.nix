@@ -96,6 +96,10 @@ let
         in
         {
           xdg.configFile = {
+            "retroarch/config/MAME 2003-Plus/MAME 2003-Plus.opt".text = ''
+              mame2003-plus_skip_disclaimer = "enabled"
+              mame2003-plus_skip_warnings = "enabled"
+            '';
             "retroarch/config/global.slangp".text = ''
               #reference "${mkShaderDir pkgs}/crt/zfast-crt.slangp"
             '';
