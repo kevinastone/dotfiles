@@ -51,6 +51,7 @@ let
           retroManage = flakeLib.writeNuBin pkgs {
             script = ./retro-manage.nu;
             runtimeInputs = [
+              pkgs.aria2
               pkgs.coreutils
               pkgs.igir
               pkgs.mame-tools
@@ -64,6 +65,7 @@ let
         in
         {
           home.packages = [
+            pkgs.aria2
             pkgs.igir
             pkgs.mame-tools
             pkgs.skyscraper

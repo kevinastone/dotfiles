@@ -50,6 +50,25 @@ def "main status" [] {
     }
 }
 
+# Download a URL, magnet link, or local .torrent file into ~/retro-incoming using aria2c
+def "main fetch" [
+    source: string # HTTP/HTTPS URL, magnet URI, or path to a local .torrent file
+    --output (-o): path # Destination directory (defaults to ~/retro-incoming)
+    --seed-time: int = 0 # Minutes to seed after torrent download completes (0 = exit immediately)
+] {
+    let out_dir = $output | default (incoming-dir)
+    mkdir $out_dir
+
+    let args = [
+        "--continue=true" $"--dir=($out_dir)"
+        $"--seed-time=($seed_time)"
+        "--summary-interval=10" $source
+    ]
+
+    print $"Fetching into ($out_dir)..."
+    ^aria2c ...$args
+}
+
 # Download official DAT files into /opt/retro/dats/
 def "main dats" [
     system?: string # Optional system name (downloads all configured systems if omitted)

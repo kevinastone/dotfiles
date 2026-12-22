@@ -35,7 +35,15 @@ retro-manage status
 
 Prints disk usage for each `/opt/retro/*` directory plus per-system ROM counts and sizes.
 
-### 2. Download Official DAT Files
+### 2. Fetch Archives into `~/retro-incoming` (`aria2c`)
+
+```sh
+# Download a direct URL, magnet link, or local .torrent file into ~/retro-incoming
+retro-manage fetch /path/to/archive.torrent
+retro-manage fetch https://example.com/homebrew-pack.zip --output ~/retro-incoming/nes
+```
+
+### 3. Download Official DAT Files
 
 ```sh
 # Download DATs for all 24 configured systems into /opt/retro/dats/
@@ -48,7 +56,7 @@ retro-manage dats arcade
 
 DAT URLs are defined alongside each system in [`_systems.nix`](./_systems.nix) (MAME 2003-Plus for `arcade`, FBNeo for `neogeo`, No-Intro for cartridge consoles, Redump for disc consoles).
 
-### 3. Compress Disc Images to `.chd` (Optional)
+### 4. Compress Disc Images to `.chd` (Optional)
 
 For disc-based systems (`psx`, `saturn`, `dreamcast`, `segacd`, `pcengine`), compress `.cue`/`.gdi` dumps into single-file `.chd` archives before curating:
 
@@ -60,7 +68,7 @@ retro-manage chd /path/to/psx-dumps
 
 Existing `.chd` files are skipped automatically.
 
-### 4. Verify & Curate ROMs (`igir`)
+### 5. Verify & Curate ROMs (`igir`)
 
 ```sh
 # Dry-run against the DAT without writing files
@@ -82,7 +90,7 @@ Default 1G1R filtering:
 - Uses `--merge-roms fullnonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
 - Pass `--no-1g1r` to disable 1G1R filtering and keep all regions/clones
 
-### 5. Clean Existing ROMs In-Place (`clean`)
+### 6. Clean Existing ROMs In-Place (`clean`)
 
 To audit and deduplicate an existing `/opt/retro/roms/<system>` directory (e.g. stripping clones, betas, and unverified ROMs from your current library):
 
@@ -96,7 +104,7 @@ retro-manage clean arcade
 
 Once you've verified everything launches in ES-DE, delete `/opt/retro/roms/<system>.bak`.
 
-### 6. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
+### 7. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
 
 ```sh
 # Scrape from ScreenScraper and generate ES-DE media + gamelist.xml
