@@ -30,6 +30,8 @@ let
         sops.secrets.${secretName} = {
           sopsFile = ./${name}.sops.yaml;
           key = "wpa_supplicant";
+          owner = "wpa_supplicant";
+          group = "wpa_supplicant";
         };
 
         networking.wireless.extraConfigFiles = [
