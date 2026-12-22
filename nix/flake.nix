@@ -6,6 +6,7 @@
     ./colmena.nix
     ./devShell.nix
     ./hosts.nix
+    ./installer-iso.nix
     ./lib.nix
     ./packages
     ./provision

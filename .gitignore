@@ -5,3 +5,5 @@
 .terraform/
 *.tfstate
 *.tfstate.*
+result
+result-*

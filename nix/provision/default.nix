@@ -34,6 +34,7 @@ in
       devShell.packages = [
         # keep-sorted start
         config.packages.nix-deploy
+        config.packages.nix-installer-iso
         config.packages.nix-provision
         config.packages.sops-init-key
         # keep-sorted end
@@ -95,6 +96,21 @@ in
             complete -c nix-deploy -l show-trace -d "Show detailed evaluation trace"
             complete -c nix-deploy -l upgrade -d "Upgrade NixOS channels/inputs"
             complete -c nix-deploy -l fast -d "Skip building nixos-rebuild"
+          '';
+
+      packages.nix-installer-iso =
+        withFishCompletion
+          (writeNuBin pkgs {
+            script = ./nix-installer-iso.nu;
+            runtimeInputs = [ pkgs.sops ];
+          })
+          "nix-installer-iso"
+          ''
+            complete -c nix-installer-iso -f
+            complete -c nix-installer-iso -l system -xa "x86_64-linux aarch64-linux" -d "Target system"
+            complete -c nix-installer-iso -l builder -xa "(__fish_print_hostnames)" -d "Remote Linux builder"
+            complete -c nix-installer-iso -s o -l out-link -r -d "Output symlink path"
+            complete -c nix-installer-iso -l no-wifi -d "Omit Wi-Fi credentials"
           '';
     };
 }
