@@ -23,7 +23,6 @@ in
       wifi
       # keep-sorted end
       (backup._.for {
-        prefix = "arcade";
         path = "/opt/retro";
       })
       (vpn._.client {
