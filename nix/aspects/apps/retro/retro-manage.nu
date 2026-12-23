@@ -50,21 +50,88 @@ def "main status" [] {
     }
 }
 
+def discover-rom-systems []: nothing -> list<string> {
+    let roms_root = (retro-dir) | path join "roms"
+    if not ($roms_root | path exists) {
+        error make {msg: $"ROMs root directory does not exist: ($roms_root)"}
+    }
+    ls $roms_root
+    | where type == dir
+    | sort-by name
+    | each {|row|
+        let name = $row.name | path basename
+        let has_roms = try { ls $row.name | is-not-empty } catch { false }
+        {name: $name has_roms: $has_roms}
+    }
+    | where {|r|
+        $r.has_roms and (not ($r.name | str ends-with ".bak")) and (not ($r.name | str ends-with ".clean"))
+    }
+    | get name
+}
+
+def run-batch [label: string, targets: list<string>, action: closure] {
+    let total = $targets | length
+    mut failed = []
+
+    for entry in ($targets | enumerate) {
+        let idx = $entry.index + 1
+        let item = $entry.item
+        if $total > 1 {
+            print $"\n=== [($idx)/($total)] ($item) ==="
+        }
+        let ok = try {
+            do $action $item
+            true
+        } catch {|err|
+            if $total == 1 {
+                error make $err
+            }
+            print -e $"Error ($label) ($item): ($err.msg)"
+            false
+        }
+        if not $ok {
+            $failed = ($failed | append $item)
+        }
+    }
+
+    if $total > 1 {
+        let succeeded = $total - ($failed | length)
+        print $"\n($label | str capitalize) complete: ($succeeded)/($total) succeeded."
+        if ($failed | is-not-empty) {
+            error make {msg: $"Failed: ($failed | str join ', ')"}
+        }
+    }
+}
+
 def sources-file []: nothing -> string {
     $env.HOME | path join ".config" "retro-manage" "sources.yaml"
 }
 
-# Download a URL, magnet link, local .torrent file, or configured alias into ~/retro-incoming using aria2c
+def resolve-fetch-source [source: string, aliases: record, cfg: string]: nothing -> record<resolved: string, is_alias: bool> {
+    let is_alias = $source in ($aliases | columns)
+    let resolved = if $is_alias {
+        $aliases | get $source
+    } else if ($source | str starts-with "http://") or ($source | str starts-with "https://") or ($source | str starts-with "magnet:") or ($source | path exists) {
+        $source
+    } else {
+        error make {
+            msg: $"Unknown source or alias '($source)'. Add it to ($cfg) or pass a valid URL, magnet URI, or file path."
+        }
+    }
+    {resolved: $resolved, is_alias: $is_alias}
+}
+
+# Download URLs, magnet links, local .torrent files, or configured aliases into ~/retro-incoming using aria2c
 def "main fetch" [
-    source?: string # Alias from ~/.config/retro-manage/sources.yaml, HTTP/HTTPS URL, magnet URI, or local .torrent path
-    --output (-o): path # Destination directory (defaults to ~/retro-incoming)
+    ...sources: string # Alias(es) from ~/.config/retro-manage/sources.yaml, HTTP/HTTPS URLs, magnet URIs, or local .torrent paths
+    --output (-o): path # Destination directory (defaults to ~/retro-incoming/<alias> or ~/retro-incoming)
     --seed-time: int = 0 # Minutes to seed after torrent download completes (0 = exit immediately)
     --list (-l) # List configured source aliases
 ] {
     let cfg = (sources-file)
     let aliases = if ($cfg | path exists) { open $cfg } else { {} }
 
-    if $list or ($source == null) {
+    if $list or ($sources | is-empty) {
         if ($aliases | is-empty) {
             print $"No aliases configured. Add `alias: \"url\"` entries via `sops nix/aspects/apps/retro/sources.sops.yaml`."
         } else {
@@ -78,41 +145,41 @@ def "main fetch" [
         return
     }
 
-    let is_alias = $source in ($aliases | columns)
-    let resolved = if $is_alias {
-        let target = $aliases | get $source
-        print $"Resolved alias '($source)' -> ($target)"
-        $target
-    } else if ($source | str starts-with "http://") or ($source | str starts-with "https://") or ($source | str starts-with "magnet:") or ($source | path exists) {
-        $source
-    } else {
-        error make {
-            msg: $"Unknown source or alias '($source)'. Add it to ($cfg) or pass a valid URL, magnet URI, or file path."
+    let targets = $sources | uniq
+    # Pre-validate all sources before starting downloads
+    for source in $targets {
+        resolve-fetch-source $source $aliases $cfg | ignore
+    }
+
+    run-batch "fetching" $targets {|source|
+        let info = resolve-fetch-source $source $aliases $cfg
+        if $info.is_alias {
+            print $"Resolved alias '($source)' -> ($info.resolved)"
         }
+
+        let out_dir = if $output != null {
+            $output
+        } else if $info.is_alias {
+            (incoming-dir) | path join $source
+        } else {
+            (incoming-dir)
+        }
+        mkdir $out_dir
+
+        let args = [
+            "--continue=true" $"--dir=($out_dir)"
+            $"--seed-time=($seed_time)"
+            "--summary-interval=10" $info.resolved
+        ]
+
+        print $"Fetching into ($out_dir)..."
+        ^aria2c ...$args
     }
-
-    let out_dir = if $output != null {
-        $output
-    } else if $is_alias {
-        (incoming-dir) | path join $source
-    } else {
-        (incoming-dir)
-    }
-    mkdir $out_dir
-
-    let args = [
-        "--continue=true" $"--dir=($out_dir)"
-        $"--seed-time=($seed_time)"
-        "--summary-interval=10" $resolved
-    ]
-
-    print $"Fetching into ($out_dir)..."
-    ^aria2c ...$args
 }
 
 # Download official DAT files into /opt/retro/dats/
 def "main dats" [
-    system?: string # Optional system name (downloads all configured systems if omitted)
+    ...systems: string # Optional system name(s) (downloads all configured systems if omitted)
 ] {
     let dats_file = $env.RETRO_DATS_FILE? | default ""
     if ($dats_file | is-empty) or not ($dats_file | path exists) {
@@ -120,13 +187,16 @@ def "main dats" [
     }
 
     let dats = open $dats_file
-    let targets = if $system != null {
-        if $system not-in ($dats | columns) {
+    let available = $dats | columns
+    let targets = if ($systems | is-not-empty) {
+        let requested = $systems | uniq
+        let unknown = $requested | where {|s| $s not-in $available }
+        if ($unknown | is-not-empty) {
             error make {
-                msg: $"Unknown system '($system)'. Available: ($dats | columns | str join ', ')"
+                msg: $"Unknown system\(s\): ($unknown | str join ', '). Available: ($available | str join ', ')"
             }
         }
-        [[name, url]; [$system, ($dats | get $system)]]
+        $requested | each {|s| {name: $s url: ($dats | get $s)} }
     } else {
         $dats | transpose name url
     }
@@ -267,30 +337,29 @@ def run-dry-run-report [
     rm -f $report
 }
 
-# Verify, deduplicate (1G1R), and sort new ROMs into /opt/retro/roms/<system> using igir
-def "main curate" [
-    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
-    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
-    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming)
-    --move # Move verified ROMs instead of copying
-    --dry-run # Audit against DAT without writing output files
-    --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
-    --verify # Decompress archives to compute full SHA-1 checksums (slower)
-    --filter (-f): path # Optional regex/title allowlist file (one pattern per line)
-] {
-    let base = (retro-dir)
-    let input_dir = if $input != null {
+def resolve-curate-input [system: string, input?: path]: nothing -> string {
+    if $input != null {
         $input
     } else {
         let sys_incoming = (incoming-dir) | path join $system
         if ($sys_incoming | path exists) { $sys_incoming } else { (incoming-dir) }
     }
+}
+
+def curate-system [
+    system: string
+    move: bool
+    dry_run: bool
+    no_1g1r: bool
+    verify: bool
+    dat?: path
+    input?: path
+    filter?: path
+] {
+    let base = (retro-dir)
+    let input_dir = resolve-curate-input $system $input
     let output_dir = $base | path join "roms" $system
     let dat_path = resolve-dat $system $dat
-
-    if not ($input_dir | path exists) {
-        error make {msg: $"Input directory does not exist: ($input_dir)"}
-    }
 
     let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
         build-arcade-exclude-file $dat_path
@@ -329,22 +398,59 @@ def "main curate" [
     if $exclude_file != null { rm -f $exclude_file }
 }
 
-# Audit and clean an existing /opt/retro/roms/<system> directory in-place (keeps a .bak copy)
-def "main clean" [
-    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
-    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml})
-    --dry-run # Audit existing ROMs against the DAT without modifying anything
+# Verify, deduplicate (1G1R), and sort new ROMs into /opt/retro/roms/<system> using igir
+def "main curate" [
+    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
+    --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming; single system only)
+    --move # Move verified ROMs instead of copying
+    --dry-run # Audit against DAT without writing output files
     --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
-    --filter (-f): path # Optional regex/title allowlist file (one pattern per line)
+    --filter (-f): path # Optional regex/title allowlist file (one pattern per line; single system only)
+] {
+    let targets = $systems | uniq
+    if ($targets | is-empty) {
+        error make {msg: "Specify at least one system name."}
+    }
+    if ($targets | length) > 1 and (($dat != null) or ($input != null) or ($filter != null)) {
+        error make {
+            msg: "--dat, --input, and --filter can only be used when curating a single system."
+        }
+    }
+
+    # Pre-validate DATs and input directories before starting
+    for sys in $targets {
+        resolve-dat $sys $dat | ignore
+        let input_dir = resolve-curate-input $sys $input
+        if not ($input_dir | path exists) {
+            error make {msg: $"Input directory does not exist: ($input_dir)"}
+        }
+    }
+
+    run-batch "curating" $targets {|system| (curate-system
+            $system
+            $move
+            $dry_run
+            $no_1g1r
+            $verify
+            $dat
+            $input
+            $filter
+        ) }
+}
+
+def clean-system [
+    system: string
+    dry_run: bool
+    no_1g1r: bool
+    verify: bool
+    dat?: path
+    filter?: path
 ] {
     let roms_root = (retro-dir) | path join "roms"
     let rom_dir = $roms_root | path join $system
     let dat_path = resolve-dat $system $dat
-
-    if not ($rom_dir | path exists) {
-        error make {msg: $"ROM directory does not exist: ($rom_dir)"}
-    }
 
     let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
         build-arcade-exclude-file $dat_path
@@ -414,6 +520,67 @@ def "main clean" [
     print $"Once verified in ES-DE, remove backup with: rm -rf ($backup_dir)"
 }
 
+# Audit and clean existing /opt/retro/roms/<system> directories in-place (keeps a .bak copy)
+def "main clean" [
+    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    --all (-a) # Clean all non-empty systems under /opt/retro/roms
+    --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
+    --dry-run # Audit existing ROMs against the DAT without modifying anything
+    --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
+    --verify # Decompress archives to compute full SHA-1 checksums (slower)
+    --filter (-f): path # Optional regex/title allowlist file (one pattern per line; single system only)
+] {
+    let roms_root = (retro-dir) | path join "roms"
+
+    let targets = if $all {
+        if ($systems | is-not-empty) {
+            error make {msg: "Cannot specify system names together with --all."}
+        }
+        discover-rom-systems
+    } else {
+        $systems | uniq
+    }
+
+    if ($targets | is-empty) {
+        if $all {
+            print $"No non-empty system directories found under ($roms_root)"
+            return
+        }
+        error make {msg: "Specify at least one system name or pass --all."}
+    }
+    if ($targets | length) > 1 and (($dat != null) or ($filter != null)) {
+        error make {
+            msg: "--dat and --filter can only be used when cleaning a single system."
+        }
+    }
+
+    # Pre-validate ROM dirs, DATs, and absence of .bak dirs before starting
+    for sys in $targets {
+        let rom_dir = $roms_root | path join $sys
+        if not ($rom_dir | path exists) {
+            error make {msg: $"ROM directory does not exist: ($rom_dir)"}
+        }
+        resolve-dat $sys $dat | ignore
+        if not $dry_run {
+            let backup_dir = $roms_root | path join $"($sys).bak"
+            if ($backup_dir | path exists) {
+                error make {
+                    msg: $"Backup directory already exists: ($backup_dir). Remove or restore it before cleaning again."
+                }
+            }
+        }
+    }
+
+    run-batch "cleaning" $targets {|system| (clean-system
+            $system
+            $dry_run
+            $no_1g1r
+            $verify
+            $dat
+            $filter
+        ) }
+}
+
 # Compress .cue and .gdi disc images to single-file .chd using chdman
 def "main chd" [
     dir?: path # Directory to scan recursively (defaults to ~/retro-incoming)
@@ -443,23 +610,18 @@ def "main chd" [
     }
 }
 
-# Scrape metadata/media and generate ES-DE gamelist.xml using Skyscraper
-def "main scrape" [
-    system: string # Target ES-DE system name (e.g. arcade, snes, psx)
-    --source (-s): string = "screenscraper" # Skyscraper scraping source (screenscraper, arcadedb, thegamesdb, mobygames)
-    --videos # Download and include gameplay preview videos
-    --refresh # Re-scrape games even if already present in local cache
-    --regenerate-only # Skip online scraping and rebuild gamelist/media from local cache
+def scrape-system [
+    system: string
+    source: string
+    videos: bool
+    refresh: bool
+    regenerate_only: bool
 ] {
     let base = (retro-dir)
     let rom_dir = $base | path join "roms" $system
     let media_dir = $base | path join "media" $system
     let gamelist_dir = $base | path join "gamelists" $system
     let cache_dir = $env.HOME | path join ".cache" "skyscraper" $system
-
-    if not ($rom_dir | path exists) {
-        error make {msg: $"ROM directory does not exist: ($rom_dir)"}
-    }
 
     mkdir $media_dir $gamelist_dir $cache_dir
 
@@ -502,4 +664,52 @@ def "main scrape" [
 
     print $"Generating ES-DE media and gamelist for ($system)..."
     ^Skyscraper -p $platform -f esde -i $rom_dir -d $cache_dir -g $gamelist_dir -o $media_dir ...$generate_flags
+}
+
+# Scrape metadata/media and generate ES-DE gamelist.xml using Skyscraper
+def "main scrape" [
+    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    --all (-a) # Scrape all non-empty systems under /opt/retro/roms
+    --source (-s): string = "screenscraper" # Skyscraper scraping source (screenscraper, arcadedb, thegamesdb, mobygames)
+    --videos # Download and include gameplay preview videos
+    --refresh # Re-scrape games even if already present in local cache
+    --regenerate-only # Skip online scraping and rebuild gamelist/media from local cache
+] {
+    let base = (retro-dir)
+    let roms_root = $base | path join "roms"
+
+    let targets = if $all {
+        if ($systems | is-not-empty) {
+            error make {msg: "Cannot specify system names together with --all."}
+        }
+        discover-rom-systems
+    } else {
+        $systems | uniq
+    }
+
+    if ($targets | is-empty) {
+        if $all {
+            print $"No non-empty system directories found under ($roms_root)"
+            return
+        }
+        error make {msg: "Specify at least one system name or pass --all."}
+    }
+
+    # Pre-validate all target ROM directories before starting a potentially long run
+    let missing = (
+        $targets
+        | where {|sys| not (($roms_root | path join $sys) | path exists) }
+    )
+    if ($missing | is-not-empty) {
+        let paths = $missing | each {|sys| $roms_root | path join $sys } | str join ", "
+        error make {msg: $"ROM directory does not exist: ($paths)"}
+    }
+
+    run-batch "scraping" $targets {|system| (scrape-system
+            $system
+            $source
+            $videos
+            $refresh
+            $regenerate_only
+        ) }
 }

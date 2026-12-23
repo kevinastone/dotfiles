@@ -47,6 +47,7 @@ retro-manage fetch https://example.com/homebrew-pack.zip --output ~/retro-incomi
 #   fbneo: "https://..."
 retro-manage fetch --list
 retro-manage fetch fbneo
+retro-manage fetch nes snes gba
 ```
 
 ### 3. Download Official DAT Files
@@ -55,9 +56,9 @@ retro-manage fetch fbneo
 # Download DATs for all 24 configured systems into /opt/retro/dats/
 retro-manage dats
 
-# Download a single system's DAT
+# Download DATs for one or more systems
 retro-manage dats snes
-retro-manage dats arcade
+retro-manage dats nes snes arcade
 ```
 
 DAT URLs are defined alongside each system in [`_systems.nix`](./_systems.nix) (MAME 2003-Plus for `arcade`, FBNeo for `neogeo`, No-Intro for cartridge consoles, Redump for disc consoles).
@@ -80,8 +81,9 @@ Existing `.chd` files are skipped automatically.
 # Dry-run against the DAT without writing files
 retro-manage curate snes --dry-run
 
-# Copy verified 1G1R ROMs from ~/retro-incoming -> /opt/retro/roms/snes
+# Copy verified 1G1R ROMs from ~/retro-incoming -> /opt/retro/roms/<system>
 retro-manage curate snes
+retro-manage curate nes snes gba --verify
 
 # Move instead of copy, or specify a custom input directory / DAT
 retro-manage curate psx --move
@@ -104,9 +106,11 @@ To audit and deduplicate an existing `/opt/retro/roms/<system>` directory (e.g. 
 ```sh
 # Audit existing ROMs against the DAT without modifying anything
 retro-manage clean arcade --dry-run
+retro-manage clean --all --dry-run
 
-# Build a clean 1G1R set and swap it in (keeps the original at /opt/retro/roms/arcade.bak)
+# Build clean 1G1R sets and swap them in (keeps originals at /opt/retro/roms/<system>.bak)
 retro-manage clean arcade
+retro-manage clean nes snes gba
 ```
 
 Once you've verified everything launches in ES-DE, delete `/opt/retro/roms/<system>.bak`.
@@ -114,11 +118,12 @@ Once you've verified everything launches in ES-DE, delete `/opt/retro/roms/<syst
 ### 7. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
 
 ```sh
-# Scrape from ScreenScraper and generate ES-DE media + gamelist.xml
+# Scrape one or more systems from ScreenScraper and generate ES-DE media + gamelist.xml
 retro-manage scrape snes
+retro-manage scrape nes snes gba --videos
 
-# Include gameplay preview videos
-retro-manage scrape snes --videos
+# Scrape all non-empty systems under /opt/retro/roms
+retro-manage scrape --all --videos
 
 # Use an alternate source (screenscraper, thegamesdb, mobygames)
 retro-manage scrape arcade --source thegamesdb
