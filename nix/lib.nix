@@ -22,6 +22,7 @@
       {
         script,
         name ? lib.removeSuffix ".nu" (baseNameOf script),
+        libDir ? null,
         runtimeInputs ? [ ],
         env ? { },
       }:
@@ -32,6 +33,12 @@
             "PATH"
             ":"
             (lib.makeBinPath runtimeInputs)
+          ]
+          ++ lib.optionals (libDir != null) [
+            "--prefix"
+            "NU_LIB_DIRS"
+            ":"
+            "${libDir}"
           ]
           ++ lib.concatLists (
             lib.mapAttrsToList (k: v: [

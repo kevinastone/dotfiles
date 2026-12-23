@@ -68,7 +68,9 @@ let
             )
           );
           retroManage = flakeLib.writeNuBin pkgs {
-            script = ./retro-manage.nu;
+            name = "retro-manage";
+            script = ./retro-manage/main.nu;
+            libDir = ./retro-manage;
             runtimeInputs = [
               pkgs.aria2
               pkgs.coreutils
