@@ -57,6 +57,16 @@ let
               )
             )
           );
+          thumbnailsJson = pkgs.writeText "retro-thumbnails.json" (
+            builtins.toJSON (
+              builtins.listToAttrs (
+                map (sys: {
+                  inherit (sys) name;
+                  value = sys.thumbnails;
+                }) (builtins.filter (sys: sys ? thumbnails) (mkSystems pkgs))
+              )
+            )
+          );
           retroManage = flakeLib.writeNuBin pkgs {
             script = ./retro-manage.nu;
             runtimeInputs = [
@@ -69,6 +79,7 @@ let
             env = {
               RETRO_DATA_DIR = dataDirectory;
               RETRO_DATS_FILE = "${datsJson}";
+              RETRO_THUMBNAILS_FILE = "${thumbnailsJson}";
             };
           };
         in

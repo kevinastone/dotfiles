@@ -115,7 +115,24 @@ retro-manage clean nes snes gba
 
 Once you've verified everything launches in ES-DE, delete `/opt/retro/roms/<system>.bak`.
 
-### 7. Scrape Artwork & Generate ES-DE Gamelists (`Skyscraper`)
+### 7. Fast Boxart & Screenshots (`libretro-thumbnails`)
+
+For console and handheld systems curated with No-Intro/Redump DATs, `thumbnails` downloads matching `covers`, `screenshots`, and `titlescreens` directly from `github.com/libretro-thumbnails` into `/opt/retro/media/<system>/` in parallel (no account or rate limits, skips existing files):
+
+```sh
+# Fetch covers, screenshots, and title screens for one or more systems
+retro-manage thumbnails nes snes gba
+
+# Fetch for all supported non-empty systems under /opt/retro/roms
+retro-manage thumbnails --all
+
+# Fetch only covers and screenshots
+retro-manage thumbnails --all --types covers,screenshots
+```
+
+*(For `arcade`, `fbneo`, and `neogeo`, use `retro-manage scrape <system> --source arcadedb` instead.)*
+
+### 8. Scrape Full Metadata & Videos (`Skyscraper`)
 
 ```sh
 # Scrape one or more systems from ScreenScraper and generate ES-DE media + gamelist.xml
