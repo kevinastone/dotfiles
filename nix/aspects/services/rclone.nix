@@ -51,6 +51,7 @@ in
         configFile,
         name ? "rclone",
         includes ? [ ],
+        excludes ? [ ],
         transfers ? 32,
       }:
       {
@@ -67,6 +68,15 @@ in
             includeFlags = lib.concatMapStringsSep " " (
               pattern: "--include ${lib.escapeShellArg pattern}"
             ) includes;
+            excludeFlags = lib.concatMapStringsSep " " (
+              pattern: "--exclude ${lib.escapeShellArg pattern}"
+            ) excludes;
+            filterFlags = lib.concatStringsSep " " (
+              lib.filter (s: s != "") [
+                includeFlags
+                excludeFlags
+              ]
+            );
 
             mkSyncScript =
               scriptName: src: dst:
@@ -81,7 +91,7 @@ in
                 exec ${pkgs.rclone}/bin/rclone sync \
                   ${lib.escapeShellArg src} \
                   ${lib.escapeShellArg dst} \
-                  --copy-links ${includeFlags} "$@"
+                  --copy-links ${filterFlags} "$@"
               '';
           in
           {

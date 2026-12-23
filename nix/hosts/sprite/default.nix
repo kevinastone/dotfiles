@@ -24,6 +24,11 @@ in
       # keep-sorted end
       (backup._.for {
         path = "/opt/retro";
+        excludes = [
+          "/media/**"
+          "/roms/*.bak/**"
+          "/roms/*.clean/**"
+        ];
       })
       (vpn._.client {
         name = hostName;

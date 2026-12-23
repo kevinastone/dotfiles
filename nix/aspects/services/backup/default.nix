@@ -10,6 +10,7 @@ in
         path,
         prefix ? null,
         includes ? [ ],
+        excludes ? [ ],
         user ? null,
         name ? "rclone",
       }:
@@ -18,6 +19,7 @@ in
           config.flake.aspects.sops
           (config.flake.aspects.rclone._.sync {
             inherit
+              excludes
               includes
               name
               path
