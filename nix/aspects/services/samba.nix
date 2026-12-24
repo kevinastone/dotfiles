@@ -36,10 +36,20 @@ in
       {
         includes = [ base ];
         nixos =
-          { lib, ... }:
+          { config, lib, ... }:
+          let
+            homeDir = config.users.users.${config.system.primaryUser}.home;
+            resolvedPath =
+              if path == "~" then
+                homeDir
+              else if lib.hasPrefix "~/" path then
+                "${homeDir}/${lib.removePrefix "~/" path}"
+              else
+                path;
+          in
           {
             services.samba.settings.${name} = {
-              inherit path;
+              path = resolvedPath;
               "read only" = if readOnly then "yes" else "no";
               "guest ok" = if guestOk then "yes" else "no";
             }

@@ -18,7 +18,7 @@
       })
       (samba._.share {
         name = "gcode";
-        path = "/home/kstone/linuxcnc/nc_files";
+        path = "~/linuxcnc/nc_files";
         comment = "LinuxCNC G-Code files";
         readOnly = false;
         guestOk = true;
