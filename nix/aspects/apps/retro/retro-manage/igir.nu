@@ -60,7 +60,7 @@ def igir-filter-args [
             "--prefer-language"
             "EN"
             "--prefer-region"
-            "USA,WORLD,EUR"
+            "USA,WORLD"
             "--no-bios"
             "--no-device"
             "--no-unlicensed"
@@ -73,7 +73,7 @@ def igir-filter-args [
                 "--filter-language"
                 "EN"
                 "--filter-region"
-                "USA,WORLD,EUR"
+                "USA,WORLD"
             ])
         }
     }

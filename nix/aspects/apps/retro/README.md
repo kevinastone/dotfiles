@@ -93,7 +93,7 @@ retro-manage curate arcade --dat /opt/retro/dats/fbneo.dat
 
 Default 1G1R filtering:
 
-- Prefers English (`EN`) and region priority `USA,WORLD,EUR` (and excludes non-English / Japan-only releases on console/handheld systems)
+- Prefers English (`EN`) and region priority `USA,WORLD` (excluding Europe-only and non-English / Japan-only releases on console/handheld systems)
 - Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
 - For `arcade` and `fbneo`, excludes mahjong, quiz, casino, poker, pachinko, hanafuda, shogi, trivia, and tabletop/gambling titles
 - Uses `--merge-roms fullnonmerged` for `arcade`, `fbneo`, and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
