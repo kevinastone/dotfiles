@@ -5,6 +5,7 @@ let
     # keep-sorted start
     linuxcnc = ./linuxcnc;
     mesaflash = ./mesaflash.nix;
+    tiny-best-set = ./tiny-best-set.nix;
     # keep-sorted end
   };
 

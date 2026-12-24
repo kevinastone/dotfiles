@@ -2,6 +2,7 @@
 let
   aspects = config.flake.aspects;
   flakeLib = config.flake.lib;
+  inherit (config.flake) overlays;
   mkSystems = import ./_systems.nix;
   skyscraperConfigPath = "/run/secrets/rendered/skyscraper.ini";
   sourcesConfigPath = "/run/secrets/retro-sources.yaml";
@@ -21,6 +22,8 @@ let
         in
         {
           key = "nix/aspects/apps/retro/manage.nix#nixos";
+
+          nixpkgs.overlays = [ overlays.tiny-best-set ];
 
           sops.secrets = {
             screenscraper_creds.sopsFile = ./skyscraper.sops.yaml;
@@ -67,6 +70,28 @@ let
               )
             )
           );
+          filterJson = pkgs.writeText "retro-filter.json" (
+            builtins.toJSON {
+              minRating = 0.5;
+              hideUnrated = true;
+              excludeGenres = [
+                # keep-sorted start
+                "Adult"
+                "Board"
+                "Card"
+                "Casino"
+                "Educational"
+                "Game Show"
+                "Mahjong"
+                "Poker"
+                "Quiz"
+                "Tabletop"
+                "Trivia"
+                "Utilities"
+                # keep-sorted end
+              ];
+            }
+          );
           retroManage = flakeLib.writeNuBin pkgs {
             name = "retro-manage";
             script = ./retro-manage/main.nu;
@@ -79,8 +104,10 @@ let
               pkgs.skyscraper
             ];
             env = {
+              RETRO_CURATED_FILE = "${pkgs.tiny-best-set}/share/tiny-best-set/games.json";
               RETRO_DATA_DIR = dataDirectory;
               RETRO_DATS_FILE = "${datsJson}";
+              RETRO_FILTER_FILE = "${filterJson}";
               RETRO_THUMBNAILS_FILE = "${thumbnailsJson}";
             };
           };

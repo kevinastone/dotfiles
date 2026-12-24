@@ -155,6 +155,24 @@ retro-manage scrape snes --regenerate-only
 > sops nix/aspects/apps/retro/skyscraper.sops.yaml
 > ```
 
+### 9. Filter Gamelists (`filter`)
+
+Mark unwanted games as `<hidden>true</hidden>` in `gamelist.xml` (non-destructive; all ROMs stay on disk):
+
+```sh
+# Curated allowlist mode: keep only Tiny Best Set: GO! titles (32/64/128GB tiers)
+retro-manage filter --curated genesis --dry-run
+retro-manage filter --curated --all
+retro-manage filter --curated --set 64 --all
+
+# Metadata mode (default: hide unrated, rating < 0.5, or Casino/Quiz/Board/Mahjong/etc.)
+retro-manage filter --all --dry-run
+retro-manage filter arcade --min-rating 0.6
+
+# Unhide everything
+retro-manage filter --all --reset
+```
+
 ______________________________________________________________________
 
 ## Typical End-to-End Workflow

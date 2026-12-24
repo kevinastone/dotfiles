@@ -88,7 +88,7 @@ let
             ROMDirectory = "${dataDirectory}/roms";
             ScreensaverVideoAudio = false;
             ShowHiddenFiles = true;
-            ShowHiddenGames = true;
+            ShowHiddenGames = false;
             ShowQuitMenu = true;
             Theme = "linear-es-de";
             ThemeVariant = "textlistWithVideos";

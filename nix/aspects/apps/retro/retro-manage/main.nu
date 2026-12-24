@@ -2,6 +2,7 @@
 
 use common.nu *
 use fetch.nu *
+use filter.nu *
 use igir.nu *
 use scrape.nu *
 use thumbnails.nu *
