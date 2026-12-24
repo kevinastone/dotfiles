@@ -96,6 +96,7 @@ let
             name = "retro-manage";
             script = ./retro-manage/main.nu;
             libDir = ./retro-manage;
+            completions = true;
             runtimeInputs = [
               pkgs.aria2
               pkgs.coreutils

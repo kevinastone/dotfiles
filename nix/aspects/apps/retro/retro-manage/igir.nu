@@ -1,4 +1,5 @@
 use common.nu *
+use completions.nu *
 
 def resolve-dat [system: string, dat?: path]: nothing -> string {
     if $dat != null {
@@ -188,7 +189,7 @@ def curate-system [
 
 # Verify, deduplicate (1G1R), and sort new ROMs into /opt/retro/roms/<system> using igir
 export def "main curate" [
-    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    ...systems: string@complete-dats-systems # Target ES-DE system name(s) (e.g. arcade snes psx)
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
     --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming; single system only)
     --move # Move verified ROMs instead of copying
@@ -310,7 +311,7 @@ def clean-system [
 
 # Audit and clean existing /opt/retro/roms/<system> directories in-place (keeps a .bak copy)
 export def "main clean" [
-    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    ...systems: string@complete-rom-systems # Target ES-DE system name(s) (e.g. arcade snes psx)
     --all (-a) # Clean all non-empty systems under /opt/retro/roms
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
     --dry-run # Audit existing ROMs against the DAT without modifying anything

@@ -6,6 +6,10 @@ export def incoming-dir []: nothing -> string {
     $env.HOME | path join "retro-incoming"
 }
 
+export def sources-file []: nothing -> string {
+    $env.HOME | path join ".config" "retro-manage" "sources.yaml"
+}
+
 export def discover-rom-systems []: nothing -> list<string> {
     let roms_root = (retro-dir) | path join "roms"
     if not ($roms_root | path exists) {
@@ -23,6 +27,20 @@ export def discover-rom-systems []: nothing -> list<string> {
         $r.has_roms and (not ($r.name | str ends-with ".bak")) and (not ($r.name | str ends-with ".clean"))
     }
     | get name
+}
+
+export def discover-filter-systems []: nothing -> list<string> {
+    let gamelists_root = (retro-dir) | path join "gamelists"
+    let from_gamelists = if ($gamelists_root | path exists) {
+        ls $gamelists_root
+        | where type == dir
+        | each {|row| $row.name | path basename }
+        | where {|sys| ($gamelists_root | path join $sys "gamelist.xml") | path exists }
+    } else {
+        []
+    }
+    let from_roms = try { discover-rom-systems } catch { [] }
+    $from_gamelists | append $from_roms | uniq | sort
 }
 
 export def run-batch [label: string, targets: list<string>, action: closure] {

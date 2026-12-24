@@ -1,6 +1,7 @@
 #!/usr/bin/env nu
 
 use common.nu *
+use completions.nu *
 use fetch.nu *
 use filter.nu *
 use igir.nu *

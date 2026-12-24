@@ -1,4 +1,5 @@
 use common.nu *
+use completions.nu *
 
 def load-filter-config []: nothing -> record {
     let default_cfg = {
@@ -160,20 +161,6 @@ def rom-priority [path: string, children: list<any>]: nothing -> int {
     }
 
     $score
-}
-
-def discover-filter-systems []: nothing -> list<string> {
-    let gamelists_root = (retro-dir) | path join "gamelists"
-    let from_gamelists = if ($gamelists_root | path exists) {
-        ls $gamelists_root
-        | where type == dir
-        | each {|row| $row.name | path basename }
-        | where {|sys| ($gamelists_root | path join $sys "gamelist.xml") | path exists }
-    } else {
-        []
-    }
-    let from_roms = try { discover-rom-systems } catch { [] }
-    $from_gamelists | append $from_roms | uniq | sort
 }
 
 def list-rom-files [rom_dir: path]: nothing -> list<string> {
@@ -477,10 +464,10 @@ export def filter-system [
 
 # Filter ES-DE gamelist.xml entries by curated list or metadata (marks unwanted games as <hidden>true</hidden>)
 export def "main filter" [
-    ...systems: string # Target ES-DE system name(s) (e.g. arcade genesis snes)
+    ...systems: string@complete-filter-systems # Target ES-DE system name(s) (e.g. arcade genesis snes)
     --all (-a) # Filter all systems under /opt/retro/{roms,gamelists}
     --curated (-c) # Keep only games in the Tiny Best Set: GO! curated list
-    --set: int = 128 # Tiny Best Set tier to include with --curated (32, 64, or 128)
+    --set: int@complete-curated-sets = 128 # Tiny Best Set tier to include with --curated (32, 64, or 128)
     --min-rating (-r): float # Hide games with rating below this threshold (0.0-1.0; 0 to disable)
     --exclude-genre (-g): list<string> # Override excluded genre substrings (case-insensitive)
     --keep-unrated # Keep games that have no <rating> metadata instead of hiding them

@@ -1,8 +1,5 @@
 use common.nu *
-
-def sources-file []: nothing -> string {
-    $env.HOME | path join ".config" "retro-manage" "sources.yaml"
-}
+use completions.nu *
 
 def resolve-fetch-source [source: string, aliases: record, cfg: string]: nothing -> record<resolved: string, is_alias: bool> {
     let is_alias = $source in ($aliases | columns)
@@ -20,7 +17,7 @@ def resolve-fetch-source [source: string, aliases: record, cfg: string]: nothing
 
 # Download URLs, magnet links, local .torrent files, or configured aliases into ~/retro-incoming using aria2c
 export def "main fetch" [
-    ...sources: string # Alias(es) from ~/.config/retro-manage/sources.yaml, HTTP/HTTPS URLs, magnet URIs, or local .torrent paths
+    ...sources: string@complete-fetch-sources # Alias(es) from ~/.config/retro-manage/sources.yaml, HTTP/HTTPS URLs, magnet URIs, or local .torrent paths
     --output (-o): path # Destination directory (defaults to ~/retro-incoming/<alias> or ~/retro-incoming)
     --seed-time: int = 0 # Minutes to seed after torrent download completes (0 = exit immediately)
     --list (-l) # List configured source aliases
@@ -76,7 +73,7 @@ export def "main fetch" [
 
 # Download official DAT files into /opt/retro/dats/
 export def "main dats" [
-    ...systems: string # Optional system name(s) (downloads all configured systems if omitted)
+    ...systems: string@complete-dats-systems # Optional system name(s) (downloads all configured systems if omitted)
 ] {
     let dats_file = $env.RETRO_DATS_FILE? | default ""
     if ($dats_file | is-empty) or not ($dats_file | path exists) {

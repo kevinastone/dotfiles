@@ -25,6 +25,7 @@
         libDir ? null,
         runtimeInputs ? [ ],
         env ? { },
+        completions ? false,
       }:
       let
         makeWrapperArgs =
@@ -55,7 +56,23 @@
             inherit makeWrapperArgs;
           }
         );
+        bin = writer "/bin/${name}" (builtins.readFile script);
       in
-      writer "/bin/${name}" (builtins.readFile script);
+      if completions then
+        pkgs.runCommand name
+          {
+            nativeBuildInputs = [ pkgs.installShellFiles ];
+            meta.mainProgram = name;
+          }
+          ''
+            mkdir -p "$out/bin"
+            ln -s "${bin}/bin/${name}" "$out/bin/${name}"
+            installShellCompletion --cmd ${lib.escapeShellArg name} \
+              --bash <("${bin}/bin/${name}" completions bash) \
+              --fish <("${bin}/bin/${name}" completions fish) \
+              --zsh <("${bin}/bin/${name}" completions zsh)
+          ''
+      else
+        bin;
   };
 }

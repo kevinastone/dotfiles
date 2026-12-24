@@ -1,4 +1,5 @@
 use common.nu *
+use completions.nu *
 
 def render-progress-bar [
     label: string
@@ -149,9 +150,9 @@ def thumbnails-system [
 
 # Download boxart, screenshots, and title screens from libretro-thumbnails directly into /opt/retro/media
 export def "main thumbnails" [
-    ...systems: string # Target ES-DE system name(s) (e.g. nes snes gba)
+    ...systems: string@complete-thumbnail-systems # Target ES-DE system name(s) (e.g. nes snes gba)
     --all (-a) # Fetch thumbnails for all supported non-empty systems under /opt/retro/roms
-    --types (-t): string = "covers,screenshots,titlescreens" # Comma-separated media types (covers, screenshots, titlescreens)
+    --types (-t): string@complete-thumbnail-types = "covers,screenshots,titlescreens" # Comma-separated media types (covers, screenshots, titlescreens)
     --overwrite # Re-download thumbnails even if they already exist
     --jobs (-j): int = 16 # Max concurrent downloads for aria2c
 ] {

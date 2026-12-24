@@ -1,4 +1,5 @@
 use common.nu *
+use completions.nu *
 
 def scrape-system [
     system: string
@@ -64,9 +65,9 @@ def scrape-system [
 
 # Scrape metadata/media and generate ES-DE gamelist.xml using Skyscraper
 export def "main scrape" [
-    ...systems: string # Target ES-DE system name(s) (e.g. arcade snes psx)
+    ...systems: string@complete-rom-systems # Target ES-DE system name(s) (e.g. arcade snes psx)
     --all (-a) # Scrape all non-empty systems under /opt/retro/roms
-    --source (-s): string = "screenscraper" # Skyscraper scraping source (screenscraper, arcadedb, thegamesdb, mobygames)
+    --source (-s): string@complete-scrape-sources = "screenscraper" # Skyscraper scraping source (screenscraper, arcadedb, thegamesdb, mobygames)
     --videos # Download and include gameplay preview videos
     --refresh # Re-scrape games even if already present in local cache
     --regenerate-only # Skip online scraping and rebuild gamelist/media from local cache
