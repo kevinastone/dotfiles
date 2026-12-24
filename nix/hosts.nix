@@ -104,6 +104,7 @@ let
 
   defaultNixosAspects = [
     # keep-sorted start
+    config.flake.aspects.networkd
     config.flake.aspects.password
     # keep-sorted end
   ];

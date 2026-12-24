@@ -8,7 +8,6 @@
       # keep-sorted start
       bluetooth
       linuxcnc
-      networkd
       # keep-sorted end
       (samba._.share {
         name = "gcode";

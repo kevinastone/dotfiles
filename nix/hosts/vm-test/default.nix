@@ -7,7 +7,6 @@
       # keep-sorted start
       (disko._.single-disk "/dev/vda")
       hardware._.virtio
-      networkd
       wifi
       # keep-sorted end
     ];
