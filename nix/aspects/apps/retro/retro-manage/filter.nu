@@ -28,6 +28,117 @@ def load-filter-config []: nothing -> record {
     }
 }
 
+def local-curation-file []: nothing -> string {
+    (retro-dir) | path join "curation.yaml"
+}
+
+def load-yaml-map [path: string]: nothing -> record {
+    if ($path | is-empty) or (not ($path | path exists)) {
+        return {}
+    }
+    let data = try { open $path } catch { {} }
+    if $data == null { {} } else { $data }
+}
+
+def build-match-set [entries: list<any>]: nothing -> record {
+    let str_entries = $entries | where {|e| ($e | describe) == "string" }
+    let rule_entries = $entries | where {|e| $e | describe | str starts-with "record" }
+    let roms = $str_entries | each {|e| $e | str trim | str lowercase } | where {|r| $r | is-not-empty } | uniq
+    let titles = $str_entries | each {|e| normalize-title $e } | where {|t| $t | is-not-empty } | uniq
+    {roms: $roms, titles: $titles, rules: $rule_entries}
+}
+
+def matches-rule [children: list<any>, rule: record]: nothing -> bool {
+    let fields = [
+        ["name" "name"]
+        ["path" "path"]
+        ["publisher" "publisher"]
+        ["developer" "developer"]
+        ["genre" "genre"]
+    ]
+    mut checked = false
+    for pair in $fields {
+        let key = $pair.0
+        let tag = $pair.1
+        let expected = $rule | get --optional $key
+        if $expected != null {
+            $checked = true
+            let actual = xml-child-text $children $tag | str lowercase
+            if not ($actual | str contains ($expected | into string | str lowercase)) {
+                return false
+            }
+        }
+    }
+    $checked
+}
+
+def matches-override [children: list<any>, set: record]: nothing -> bool {
+    if (is-curated-match $children $set) {
+        return true
+    }
+    for rule in ($set.rules? | default []) {
+        if (matches-rule $children $rule) {
+            return true
+        }
+    }
+    false
+}
+
+def entry-key [entry]: nothing -> string {
+    if ($entry | describe | str starts-with "record") {
+        $entry | to json --raw
+    } else {
+        let norm = normalize-title $entry
+        if ($norm | is-not-empty) {
+            $norm
+        } else {
+            $entry | str trim | str lowercase
+        }
+    }
+}
+
+def format-override-entry [entry]: nothing -> string {
+    if ($entry | describe | str starts-with "record") {
+        $entry | transpose k v | each {|r| $"($r.k)=($r.v)" } | str join ", "
+    } else {
+        $entry | into string
+    }
+}
+
+def load-curation-overrides [system: string]: nothing -> record {
+    let decl_map = load-yaml-map ($env.RETRO_CURATION_FILE? | default "")
+    let local_map = load-yaml-map (local-curation-file)
+
+    let decl_sys = $decl_map | get --optional $system | default {}
+    let local_sys = $local_map | get --optional $system | default {}
+
+    let decl_inc = $decl_sys | get --optional include | default []
+    let decl_exc = $decl_sys | get --optional exclude | default []
+    let local_inc = $local_sys | get --optional include | default []
+    let local_exc = $local_sys | get --optional exclude | default []
+
+    let local_inc_keys = $local_inc | each {|e| entry-key $e }
+    let local_exc_keys = $local_exc | each {|e| entry-key $e }
+
+    let eff_inc = (
+        ($decl_inc | where {|e| (entry-key $e) not-in $local_exc_keys })
+        | append $local_inc
+        | uniq
+    )
+    let eff_exc = (
+        ($decl_exc | where {|e| (entry-key $e) not-in $local_inc_keys })
+        | append $local_exc
+        | uniq
+    )
+
+    {
+        include: (build-match-set $eff_inc)
+        exclude: (build-match-set $eff_exc)
+        include_raw: $eff_inc
+        exclude_raw: $eff_exc
+    }
+}
+
 def load-curated-list [system: string, max_set: int]: nothing -> record {
     let curated_path = $env.RETRO_CURATED_FILE? | default ""
     if ($curated_path | is-empty) or (not ($curated_path | path exists)) {
@@ -268,10 +379,13 @@ export def filter-system [
         error make {msg: $"No gamelist.xml or ROMs found for ($system)."}
     }
 
+    let overrides = load-curation-overrides $system
+    let has_custom_includes = $overrides.include_raw | is-not-empty
+
     let curated_data = if $curated and (not $reset) {
         let data = load-curated-list $system $set
-        if not $data.has_list {
-            print $"Skipping ($system): not covered by Tiny Best Set curated list."
+        if (not $data.has_list) and (not $has_custom_includes) {
+            print $"Skipping ($system): not covered by Tiny Best Set or custom curation."
             return
         }
         $data
@@ -338,6 +452,10 @@ export def filter-system [
             let path = xml-child-text $children "path"
             let display_name = if ($title | is-not-empty) { $title } else { $path }
             let reason = if $reset {
+                ""
+            } else if (matches-override $children $overrides.exclude) {
+                "custom exclude"
+            } else if (matches-override $children $overrides.include) {
                 ""
             } else if $curated {
                 if (is-curated-match $children $curated_data) {
@@ -483,4 +601,228 @@ export def "main filter" [
     run-batch "filtering" $targets {|system|
         filter-system $system --curated=$curated --set $set --min-rating $min_rating --exclude-genre $exclude_genre --keep-unrated=$keep_unrated --no-dedupe=$no_dedupe --reset=$reset --dry-run=$dry_run
     }
+}
+
+def update-local-curation [system: string, games: list<string>, mode: string] {
+    let path = local-curation-file
+    let existing = load-yaml-map $path
+    let sys_rec = $existing | get --optional $system | default {}
+    let cur_inc = $sys_rec | get --optional include | default []
+    let cur_exc = $sys_rec | get --optional exclude | default []
+    let target_keys = $games | each {|g| entry-key $g }
+
+    let new_inc = if $mode == "include" {
+        let kept = $cur_inc | where {|e| (entry-key $e) not-in $target_keys }
+        $kept | append $games | sort
+    } else {
+        $cur_inc | where {|e| (entry-key $e) not-in $target_keys }
+    }
+
+    let new_exc = if $mode == "exclude" {
+        let kept = $cur_exc | where {|e| (entry-key $e) not-in $target_keys }
+        $kept | append $games | sort
+    } else {
+        $cur_exc | where {|e| (entry-key $e) not-in $target_keys }
+    }
+
+    mut new_sys = {}
+    if ($new_inc | is-not-empty) {
+        $new_sys = ($new_sys | insert include $new_inc)
+    }
+    if ($new_exc | is-not-empty) {
+        $new_sys = ($new_sys | insert exclude $new_exc)
+    }
+
+    let updated = if ($new_sys | is-empty) {
+        $existing | reject --optional $system
+    } else {
+        $existing | upsert $system $new_sys
+    }
+
+    mkdir ($path | path dirname)
+    $updated | to yaml | save --force $path
+}
+
+def apply-visibility-to-gamelist [system: string, games: list<string>, hide: bool] {
+    let gamelist_path = (retro-dir) | path join "gamelists" $system "gamelist.xml"
+    if not ($gamelist_path | path exists) {
+        print $"Note: no gamelist.xml found for ($system) yet; override will apply on next `retro-manage filter`."
+        return
+    }
+
+    let match_set = build-match-set $games
+    let parsed = open --raw $gamelist_path | from xml
+    let entries = $parsed.content | default []
+
+    # When unhiding (show), pick only the highest-priority ROM per dedupe key
+    # so duplicate revisions stay hidden (matching `filter` Pass 2 deduplication).
+    let show_winners = if not $hide {
+        $entries
+        | enumerate
+        | where {|row| $row.item.tag == "game" }
+        | each {|row|
+            let children = $row.item.content | default []
+            if (is-curated-match $children $match_set) {
+                let title = xml-child-text $children "name"
+                let path = xml-child-text $children "path"
+                let display = if ($title | is-not-empty) { $title } else { $path }
+                {
+                    idx: $row.index
+                    key: (dedupe-key $display $path)
+                    score: (rom-priority $path $children)
+                }
+            } else {
+                null
+            }
+        }
+        | where {|r| $r != null }
+        | group-by key
+        | transpose key group
+        | reduce --fold {} {|row, acc|
+            let best = $row.group | sort-by --reverse score | first
+            $acc | insert $row.key $best.idx
+        }
+    } else {
+        {}
+    }
+
+    mut matched = []
+    mut new_entries = []
+
+    for row in ($entries | enumerate) {
+        let entry = $row.item
+        if $entry.tag != "game" {
+            $new_entries = ($new_entries | append $entry)
+            continue
+        }
+        let children = $entry.content | default []
+        if (is-curated-match $children $match_set) {
+            let title = xml-child-text $children "name"
+            let path = xml-child-text $children "path"
+            let rom = $path | path basename
+            let display = if ($title | is-not-empty) { $title } else { $rom }
+            let stripped = $children | where tag != "hidden"
+            if $hide {
+                $matched = ($matched | append $display)
+                $new_entries = (
+                    $new_entries
+                    | append ($entry | update content ($stripped | append (xml-text-node "hidden" "true")))
+                )
+            } else {
+                let key = dedupe-key $display $path
+                let winner_idx = $show_winners | get --optional $key
+                if $winner_idx == $row.index {
+                    $matched = ($matched | append $"($display) \(($rom)\)")
+                    $new_entries = ($new_entries | append ($entry | update content $stripped))
+                } else {
+                    $new_entries = (
+                        $new_entries
+                        | append ($entry | update content ($stripped | append (xml-text-node "hidden" "true")))
+                    )
+                }
+            }
+        } else {
+            $new_entries = ($new_entries | append $entry)
+        }
+    }
+
+    if ($matched | is-empty) {
+        print $"No matching games found in ($gamelist_path) \(override still saved if --no-save was not set\)."
+        return
+    }
+
+    let updated = $parsed | update content $new_entries
+    let xml_out = $"<?xml version=\"1.0\"?>\n($updated | to xml --indent 2)\n"
+    $xml_out | save --force $gamelist_path
+
+    let verb = if $hide { "Hidden" } else { "Shown" }
+    print $"($verb) ($matched | length) game\(s\) in ($system): ($matched | str join ', ')"
+}
+
+def list-curation-overrides [system?: string] {
+    let decl_map = load-yaml-map ($env.RETRO_CURATION_FILE? | default "")
+    let local_map = load-yaml-map (local-curation-file)
+
+    let all_systems = (
+        ($decl_map | columns)
+        | append ($local_map | columns)
+        | uniq
+        | sort
+    )
+    let systems = if $system != null { [$system] } else { $all_systems }
+
+    mut rows = []
+    for sys in $systems {
+        let decl_sys = $decl_map | get --optional $sys | default {}
+        let local_sys = $local_map | get --optional $sys | default {}
+        for g in ($decl_sys | get --optional include | default []) {
+            $rows = (
+                $rows
+                | append {system: $sys rule: "include" game: (format-override-entry $g) source: "declarative"}
+            )
+        }
+        for g in ($decl_sys | get --optional exclude | default []) {
+            $rows = (
+                $rows
+                | append {system: $sys rule: "exclude" game: (format-override-entry $g) source: "declarative"}
+            )
+        }
+        for g in ($local_sys | get --optional include | default []) {
+            $rows = (
+                $rows
+                | append {system: $sys rule: "include" game: (format-override-entry $g) source: "local"}
+            )
+        }
+        for g in ($local_sys | get --optional exclude | default []) {
+            $rows = (
+                $rows
+                | append {system: $sys rule: "exclude" game: (format-override-entry $g) source: "local"}
+            )
+        }
+    }
+
+    if ($rows | is-empty) {
+        print "No custom curation overrides configured."
+    } else {
+        print ($rows | sort-by system rule game | table)
+    }
+}
+
+# Unhide game(s) in gamelist.xml and save to /opt/retro/curation.yaml (persists across `filter`)
+export def "main show" [
+    system?: string@complete-filter-systems # Target ES-DE system name (e.g. snes genesis n64)
+    ...games: string # Game title(s) or ROM stem(s) to include/unhide
+    --list (-l) # List merged declarative and local curation overrides
+    --no-save # Only update gamelist.xml without saving to /opt/retro/curation.yaml
+] {
+    if $list or ($system == null) {
+        list-curation-overrides $system
+        return
+    }
+    if ($games | is-empty) {
+        error make {
+            msg: "Specify at least one game title or ROM stem to show (or pass --list)."
+        }
+    }
+    if not $no_save {
+        update-local-curation $system $games "include"
+        print $"Saved include override\(s\) to (local-curation-file)"
+    }
+    apply-visibility-to-gamelist $system $games false
+}
+
+# Hide game(s) in gamelist.xml and save to /opt/retro/curation.yaml (persists across `filter`)
+export def "main hide" [
+    system: string@complete-filter-systems # Target ES-DE system name (e.g. snes genesis n64)
+    ...games: string # Game title(s) or ROM stem(s) to exclude/hide
+    --no-save # Only update gamelist.xml without saving to /opt/retro/curation.yaml
+] {
+    if ($games | is-empty) {
+        error make {msg: "Specify at least one game title or ROM stem to hide."}
+    }
+    if not $no_save {
+        update-local-curation $system $games "exclude"
+        print $"Saved exclude override\(s\) to (local-curation-file)"
+    }
+    apply-visibility-to-gamelist $system $games true
 }

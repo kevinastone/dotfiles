@@ -173,6 +173,25 @@ retro-manage filter arcade --min-rating 0.6
 retro-manage filter --all --reset
 ```
 
+#### Custom Curation Overrides (`show` / `hide`)
+
+Enable games outside Tiny Best Set (or hide ones you don't want) with layered overrides that persist across `retro-manage filter` runs:
+
+- **Declarative:** [`curation.yaml`](./curation.yaml) (version-controlled in dotfiles)
+- **Local host:** `/opt/retro/curation.yaml` (backed up by `rclone-backup`, managed via `show`/`hide`; takes precedence over declarative rules)
+
+```sh
+# Unhide game(s) immediately and save to /opt/retro/curation.yaml
+retro-manage show snes "EarthBound" "Harvest Moon"
+
+# Hide unwanted game(s) immediately and save to /opt/retro/curation.yaml
+retro-manage hide snes "Some Unwanted Game"
+
+# View all declarative + local overrides
+retro-manage show --list
+retro-manage show snes --list
+```
+
 ### 10. Browse Gamelists (`gamelist`)
 
 Inspect `gamelist.xml` entries as a Nushell table, interactive TUI browser, or CSV/JSON:
@@ -185,8 +204,9 @@ retro-manage gamelist snes --sort rating
 retro-manage gamelist snes --explore
 retro-manage gamelist --all --explore
 
-# Search across all systems, or inspect hidden games
+# Search across all systems, filter by publisher/genre, or inspect hidden games
 retro-manage gamelist --all --search mario
+retro-manage gamelist genesis --hidden --publisher "Electronic Arts" --search "NHL"
 retro-manage gamelist genesis --hidden
 
 # Export as CSV/JSON for external tools (qsv, jq, etc.)

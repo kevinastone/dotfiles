@@ -1,0 +1,16 @@
+# Declarative per-system include/exclude overrides for `retro-manage filter`.
+# Entries match by normalized game title or ROM filename stem (case-insensitive).
+# Merged with local host overrides in /opt/retro/curation.yaml (managed by `retro-manage show/hide`).
+#
+# Example:
+# snes:
+#   include:
+#     - "EarthBound"
+#     - publisher: "Electronic Arts"
+#       name: "NHL"
+#   exclude:
+#     - "Some Unwanted Game"
+genesis:
+  include:
+    - publisher: "EA Sports"
+      name: "NHL"

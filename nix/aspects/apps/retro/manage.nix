@@ -106,6 +106,7 @@ let
             ];
             env = {
               RETRO_CURATED_FILE = "${pkgs.tiny-best-set}/share/tiny-best-set/games.json";
+              RETRO_CURATION_FILE = "${./curation.yaml}";
               RETRO_DATA_DIR = dataDirectory;
               RETRO_DATS_FILE = "${datsJson}";
               RETRO_FILTER_FILE = "${filterJson}";
