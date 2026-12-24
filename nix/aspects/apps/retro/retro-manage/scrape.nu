@@ -45,7 +45,13 @@ def scrape-system [
     } else {
         []
     }
-    let generate_flags = if $videos { ["--flags" "videos"] } else { [] }
+    let generate_flag_list = (
+        ["unattend" "nobrackets"]
+        | append (if $videos { ["videos"] } else { [] })
+    )
+    let generate_flags = [
+        "--flags" ($generate_flag_list | str join ",")
+    ]
 
     if not $regenerate_only {
         print $"Scraping ($system) \(platform: ($platform)\) from ($source)..."
