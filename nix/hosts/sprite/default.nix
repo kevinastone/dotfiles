@@ -19,6 +19,7 @@ in
       backup._.timer
       hardware._.intel
       otlp._.tunnel
+      plymouth
       wayvnc
       wifi
       # keep-sorted end
