@@ -173,6 +173,26 @@ retro-manage filter arcade --min-rating 0.6
 retro-manage filter --all --reset
 ```
 
+### 10. Browse Gamelists (`gamelist`)
+
+Inspect `gamelist.xml` entries as a Nushell table, interactive TUI browser, or CSV/JSON:
+
+```sh
+# Print visible games for a system as a formatted table (sorted by rating)
+retro-manage gamelist snes --sort rating
+
+# Open in Nushell's interactive table browser (hjkl / arrows, / to search, q to quit)
+retro-manage gamelist snes --explore
+retro-manage gamelist --all --explore
+
+# Search across all systems, or inspect hidden games
+retro-manage gamelist --all --search mario
+retro-manage gamelist genesis --hidden
+
+# Export as CSV/JSON for external tools (qsv, jq, etc.)
+retro-manage gamelist snes --format csv
+```
+
 ______________________________________________________________________
 
 ## Typical End-to-End Workflow

@@ -29,18 +29,34 @@ export def discover-rom-systems []: nothing -> list<string> {
     | get name
 }
 
-export def discover-filter-systems []: nothing -> list<string> {
+export def discover-gamelist-systems []: nothing -> list<string> {
     let gamelists_root = (retro-dir) | path join "gamelists"
-    let from_gamelists = if ($gamelists_root | path exists) {
-        ls $gamelists_root
-        | where type == dir
-        | each {|row| $row.name | path basename }
-        | where {|sys| ($gamelists_root | path join $sys "gamelist.xml") | path exists }
-    } else {
-        []
+    if not ($gamelists_root | path exists) {
+        return []
     }
+    ls $gamelists_root
+    | where type == dir
+    | each {|row| $row.name | path basename }
+    | where {|sys| ($gamelists_root | path join $sys "gamelist.xml") | path exists }
+    | sort
+}
+
+export def discover-filter-systems []: nothing -> list<string> {
+    let from_gamelists = discover-gamelist-systems
     let from_roms = try { discover-rom-systems } catch { [] }
     $from_gamelists | append $from_roms | uniq | sort
+}
+
+export def xml-child-text [children: list<any>, tag_name: string]: nothing -> string {
+    let found = $children | where tag == $tag_name
+    if ($found | is-empty) {
+        return ""
+    }
+    let content = $found | first | get content
+    if ($content | is-empty) {
+        return ""
+    }
+    $content | first | get content | default "" | into string | str trim
 }
 
 export def run-batch [label: string, targets: list<string>, action: closure] {

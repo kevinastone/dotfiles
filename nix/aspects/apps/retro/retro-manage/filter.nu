@@ -184,18 +184,6 @@ def xml-text-node [tag: string, value: string]: nothing -> record {
     }
 }
 
-def xml-child-text [children: list<any>, tag_name: string]: nothing -> string {
-    let found = $children | where tag == $tag_name
-    if ($found | is-empty) {
-        return ""
-    }
-    let content = $found | first | get content
-    if ($content | is-empty) {
-        return ""
-    }
-    $content | first | get content | default "" | into string | str trim
-}
-
 def hide-reason [
     children: list<any>
     min_rating: float

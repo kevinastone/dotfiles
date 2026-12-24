@@ -39,6 +39,15 @@ export def complete-filter-systems []: nothing -> list<string> {
     }
 }
 
+export def complete-gamelist-systems []: nothing -> list<string> {
+    let systems = try { discover-gamelist-systems } catch { [] }
+    if ($systems | is-not-empty) {
+        $systems
+    } else {
+        complete-dats-systems
+    }
+}
+
 export def complete-thumbnail-systems []: nothing -> list<string> {
     let thumbs_file = $env.RETRO_THUMBNAILS_FILE? | default ""
     let supported = if ($thumbs_file | is-not-empty) and ($thumbs_file | path exists) {
@@ -112,6 +121,27 @@ export def complete-curated-sets []: nothing -> list<record<value: string, descr
     ]
 }
 
+export def complete-gamelist-sort []: nothing -> list<record<value: string, description: string>> {
+    [
+        {value: "name", description: "Sort alphabetically by title (default)"}
+        {value: "rating", description: "Sort by rating (highest first)"}
+        {value: "year", description: "Sort by release year"}
+        {value: "genre", description: "Sort by genre"}
+        {value: "players", description: "Sort by player count"}
+        {value: "publisher", description: "Sort by publisher"}
+        {value: "system", description: "Sort by system name"}
+    ]
+}
+
+export def complete-gamelist-format []: nothing -> list<record<value: string, description: string>> {
+    [
+        {value: "table", description: "Pretty Nushell table (default)"}
+        {value: "csv", description: "CSV output (for piping to qsv/etc.)"}
+        {value: "tsv", description: "TSV output"}
+        {value: "json", description: "JSON output"}
+    ]
+}
+
 def normalize-candidates [items: list<any>]: nothing -> list<record<value: string, description: string>> {
     $items
     | each {|item|
@@ -135,11 +165,14 @@ def emit-candidates [name: string, format: string] {
         "complete-dats-systems" => (complete-dats-systems)
         "complete-rom-systems" => (complete-rom-systems)
         "complete-filter-systems" => (complete-filter-systems)
+        "complete-gamelist-systems" => (complete-gamelist-systems)
         "complete-thumbnail-systems" => (complete-thumbnail-systems)
         "complete-fetch-sources" => (complete-fetch-sources)
         "complete-scrape-sources" => (complete-scrape-sources)
         "complete-thumbnail-types" => (complete-thumbnail-types)
         "complete-curated-sets" => (complete-curated-sets)
+        "complete-gamelist-sort" => (complete-gamelist-sort)
+        "complete-gamelist-format" => (complete-gamelist-format)
         _ => []
     }
     let items = normalize-candidates $raw
