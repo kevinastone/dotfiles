@@ -102,11 +102,17 @@ let
         ];
     };
 
+  defaultNixosAspects = [
+    # keep-sorted start
+    config.flake.aspects.password
+    # keep-sorted end
+  ];
+
   mkNixosSystem =
     hostCfg:
     let
       hostPlatform = lib.systems.elaborate hostCfg.system;
-      allOsAspects = hostCfg.aspects ++ lib.flatten (lib.attrValues hostCfg.users);
+      allOsAspects = defaultNixosAspects ++ hostCfg.aspects ++ lib.flatten (lib.attrValues hostCfg.users);
     in
     inputs.nixpkgs.lib.nixosSystem {
       specialArgs = {
