@@ -72,6 +72,9 @@ let
         { config, pkgs, ... }:
         let
           retroarch = mkPackage pkgs;
+          mameIni = pkgs.writeText "mame.ini" ''
+            skip_gameinfo 1
+          '';
         in
         {
           key = "nix/aspects/apps/retro/retroarch.nix#nixos";
@@ -82,11 +85,17 @@ let
 
           systemd.services."cage-tty1".path = [ retroarch ];
 
-          systemd.tmpfiles.rules = flakeLib.mkUserDirs config user [
-            "${dataDirectory}/bios"
-            "${dataDirectory}/saves"
-            "${dataDirectory}/states"
-          ];
+          systemd.tmpfiles.rules =
+            flakeLib.mkUserDirs config user [
+              "${dataDirectory}/bios"
+              "${dataDirectory}/bios/mame"
+              "${dataDirectory}/bios/mame/ini"
+              "${dataDirectory}/saves"
+              "${dataDirectory}/states"
+            ]
+            ++ [
+              "L+ ${dataDirectory}/bios/mame/ini/mame.ini - - - - ${mameIni}"
+            ];
         };
 
       homeManager =
@@ -96,9 +105,8 @@ let
         in
         {
           xdg.configFile = {
-            "retroarch/config/MAME 2003-Plus/MAME 2003-Plus.opt".text = ''
-              mame2003-plus_skip_disclaimer = "enabled"
-              mame2003-plus_skip_warnings = "enabled"
+            "retroarch/config/MAME/MAME.opt".text = ''
+              mame_read_config = "enabled"
             '';
             "retroarch/config/global.slangp".text = ''
               #reference "${mkShaderDir pkgs}/crt/zfast-crt.slangp"

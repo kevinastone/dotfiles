@@ -9,6 +9,8 @@ let
     "https://raw.githubusercontent.com/libretro/libretro-database/master/metadat/redump/${urlEncodeSpaces name}";
   fbneoDat =
     name: "https://raw.githubusercontent.com/libretro/FBNeo/master/dats/${urlEncodeSpaces name}";
+  mameVersion = builtins.replaceStrings [ "." ] [ "" ] pkgs.mame.version;
+  mameDat = "https://github.com/mamedev/mame/releases/download/mame${mameVersion}/mame${mameVersion}lx.zip";
 
   archive = [
     ".7z"
@@ -78,10 +80,10 @@ let
       label = "Genesis Plus GX";
       so = "genesis_plus_gx";
     };
-    mame2003-plus = {
-      pkg = mame2003-plus;
-      label = "MAME 2003-Plus";
-      so = "mame2003_plus";
+    mame = {
+      pkg = mame;
+      label = "MAME";
+      so = "mame";
     };
     melonds = {
       pkg = melonds;
@@ -146,13 +148,13 @@ with cores;
   {
     name = "arcade";
     fullname = "Arcade";
-    dat = "https://raw.githubusercontent.com/libretro/mame2003-plus-libretro/master/metadata/mame2003-plus.xml";
+    dat = mameDat;
     extensions = archive ++ [
       ".cmd"
       ".neo"
     ];
     cores = [
-      mame2003-plus
+      mame
       fbneo
     ];
   }

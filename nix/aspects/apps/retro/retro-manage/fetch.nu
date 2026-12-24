@@ -99,10 +99,24 @@ export def "main dats" [
     mkdir $out_dir
 
     for entry in $targets {
-        let ext = if ($entry.url | str ends-with ".xml") { "xml" } else { "dat" }
-        let dest = $out_dir | path join $"($entry.name).($ext)"
-        print $"Downloading ($entry.name) -> ($dest)"
-        http get --raw $entry.url | save --force $dest
+        if ($entry.url | str ends-with ".zip") {
+            let tmp = mktemp --suffix .zip
+            let dest = $out_dir | path join $"($entry.name).xml"
+            print $"Downloading ($entry.name) -> ($dest)"
+            try {
+                http get --raw $entry.url | save --force $tmp
+                ^unzip -p $tmp "*.xml" | save --force $dest
+            } catch {|err|
+                rm -f $tmp
+                error make $err
+            }
+            rm -f $tmp
+        } else {
+            let ext = if ($entry.url | str ends-with ".xml") { "xml" } else { "dat" }
+            let dest = $out_dir | path join $"($entry.name).($ext)"
+            print $"Downloading ($entry.name) -> ($dest)"
+            http get --raw $entry.url | save --force $dest
+        }
     }
 }
 

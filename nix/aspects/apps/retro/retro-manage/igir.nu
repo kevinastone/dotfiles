@@ -27,7 +27,7 @@ def build-arcade-exclude-file [dat_path: path]: nothing -> string {
     let junk = "(?i)(mahjong|mah-jong|quiz|casino|poker|pachinko|hanafuda|shogi|trivia|blackjack|roulette|slot machine|fruit machine|bingo|solitaire|crossword|chess|checkers|reversi|othello|medal|adult|strip|hentai|erotic)"
     let excluded = (
         open --raw $dat_path
-        | parse -r '(?s)<game name="([^"]+)"[^>]*>\s*<description>([^<]+)</description>'
+        | parse -r '(?s)<(?:game|machine) name="([^"]+)"[^>]*>\s*<description>([^<]+)</description>'
         | where capture1 =~ $junk
         | each {|row| $"^($row.capture0)$" }
         | str join "\n"

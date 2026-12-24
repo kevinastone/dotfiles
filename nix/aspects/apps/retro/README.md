@@ -61,7 +61,7 @@ retro-manage dats snes
 retro-manage dats nes snes arcade
 ```
 
-DAT URLs are defined alongside each system in [`_systems.nix`](./_systems.nix) (MAME 2003-Plus for `arcade`, FBNeo for `neogeo`, No-Intro for cartridge consoles, Redump for disc consoles).
+DAT URLs are defined alongside each system in [`_systems.nix`](./_systems.nix) (MAME for `arcade`, FBNeo for `neogeo`, No-Intro for cartridge consoles, Redump for disc consoles).
 
 ### 4. Compress Disc Images to `.chd` (Optional)
 

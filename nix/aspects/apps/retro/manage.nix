@@ -103,6 +103,7 @@ let
               pkgs.igir
               pkgs.mame-tools
               pkgs.skyscraper
+              pkgs.unzip
             ];
             env = {
               RETRO_CURATED_FILE = "${pkgs.tiny-best-set}/share/tiny-best-set/games.json";
