@@ -41,12 +41,6 @@ export def discover-gamelist-systems []: nothing -> list<string> {
     | sort
 }
 
-export def discover-filter-systems []: nothing -> list<string> {
-    let from_gamelists = discover-gamelist-systems
-    let from_roms = try { discover-rom-systems } catch { [] }
-    $from_gamelists | append $from_roms | uniq | sort
-}
-
 export def xml-child-text [children: list<any>, tag_name: string]: nothing -> string {
     let found = $children | where tag == $tag_name
     if ($found | is-empty) {

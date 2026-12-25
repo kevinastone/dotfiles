@@ -3,7 +3,6 @@
 use common.nu *
 use completions.nu *
 use fetch.nu *
-use filter.nu *
 use gamelist.nu *
 use igir.nu *
 use scrape.nu *

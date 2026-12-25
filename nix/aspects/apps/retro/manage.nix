@@ -73,28 +73,6 @@ let
               )
             )
           );
-          filterJson = pkgs.writeText "retro-filter.json" (
-            builtins.toJSON {
-              minRating = 0.5;
-              hideUnrated = true;
-              excludeGenres = [
-                # keep-sorted start
-                "Adult"
-                "Board"
-                "Card"
-                "Casino"
-                "Educational"
-                "Game Show"
-                "Mahjong"
-                "Poker"
-                "Quiz"
-                "Tabletop"
-                "Trivia"
-                "Utilities"
-                # keep-sorted end
-              ];
-            }
-          );
           curatedGamesJson =
             pkgs.runCommand "retro-curated-games.json"
               {
@@ -156,7 +134,6 @@ let
               RETRO_CURATION_FILE = "${./curation.yaml}";
               RETRO_DATA_DIR = dataDirectory;
               RETRO_DATS_FILE = "${datsJson}";
-              RETRO_FILTER_FILE = "${filterJson}";
               RETRO_THUMBNAILS_FILE = "${thumbnailsJson}";
             };
           };

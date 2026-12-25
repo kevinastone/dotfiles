@@ -30,15 +30,6 @@ export def complete-rom-systems []: nothing -> list<string> {
     }
 }
 
-export def complete-filter-systems []: nothing -> list<string> {
-    let systems = try { discover-filter-systems } catch { [] }
-    if ($systems | is-not-empty) {
-        $systems
-    } else {
-        complete-dats-systems
-    }
-}
-
 export def complete-gamelist-systems []: nothing -> list<string> {
     let systems = try { discover-gamelist-systems } catch { [] }
     if ($systems | is-not-empty) {
@@ -186,7 +177,6 @@ def emit-candidates [name: string, format: string] {
         "complete-shells" => (complete-shells)
         "complete-dats-systems" => (complete-dats-systems)
         "complete-rom-systems" => (complete-rom-systems)
-        "complete-filter-systems" => (complete-filter-systems)
         "complete-gamelist-systems" => (complete-gamelist-systems)
         "complete-thumbnail-systems" => (complete-thumbnail-systems)
         "complete-fetch-sources" => (complete-fetch-sources)

@@ -1,6 +1,6 @@
-# Declarative per-system include/exclude overrides for `retro-manage filter`.
+# Declarative per-system include/exclude overrides for `retro-manage` (`fetch`, `curate`, `clean`).
 # Entries match by normalized game title or ROM filename stem (case-insensitive).
-# Merged with local host overrides in /opt/retro/curation.yaml (managed by `retro-manage show/hide`).
+# Merged with optional local host overrides in /opt/retro/curation.yaml.
 #
 # Example:
 # snes:

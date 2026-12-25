@@ -178,44 +178,7 @@ Each scrape run finishes with a matched/unmatched summary and points to Skyscrap
 > sops nix/aspects/apps/retro/skyscraper.sops.yaml
 > ```
 
-### 9. Filter Gamelists (`filter`)
-
-Mark unwanted games as `<hidden>true</hidden>` in `gamelist.xml` (non-destructive; all ROMs stay on disk):
-
-```sh
-# Curated allowlist mode: keep only Tiny Best Set: GO! titles (32/64/128GB tiers)
-retro-manage filter --curated genesis --dry-run
-retro-manage filter --curated --all
-retro-manage filter --curated --set 64 --all
-
-# Metadata mode (default: hide unrated, rating < 0.5, or Casino/Quiz/Board/Mahjong/etc.)
-retro-manage filter --all --dry-run
-retro-manage filter arcade --min-rating 0.6
-
-# Unhide everything
-retro-manage filter --all --reset
-```
-
-#### Custom Curation Overrides (`show` / `hide`)
-
-Enable games outside Tiny Best Set (or hide ones you don't want) with layered overrides that persist across `retro-manage filter` runs:
-
-- **Declarative:** [`curation.yaml`](./curation.yaml) (version-controlled in dotfiles)
-- **Local host:** `/opt/retro/curation.yaml` (backed up by `rclone-backup`, managed via `show`/`hide`; takes precedence over declarative rules)
-
-```sh
-# Unhide game(s) immediately and save to /opt/retro/curation.yaml
-retro-manage show snes "EarthBound" "Harvest Moon"
-
-# Hide unwanted game(s) immediately and save to /opt/retro/curation.yaml
-retro-manage hide snes "Some Unwanted Game"
-
-# View all declarative + local overrides
-retro-manage show --list
-retro-manage show snes --list
-```
-
-### 10. Browse Gamelists (`gamelist`)
+### 9. Browse Gamelists (`gamelist`)
 
 Inspect `gamelist.xml` entries as a Nushell table, interactive TUI browser, or CSV/JSON:
 

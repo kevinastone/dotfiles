@@ -3,7 +3,7 @@
 # against DAT names, torrent/HTTP filenames, and gamelist.xml titles.
 #
 # Personal additions/removals for any system (including these) can go in curation.yaml
-# or via `retro-manage show/hide`.
+# or /opt/retro/curation.yaml.
 
 atari7800:
   - Alien Brigade
