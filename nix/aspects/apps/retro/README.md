@@ -35,20 +35,38 @@ retro-manage status
 
 Prints disk usage for each `/opt/retro/*` directory plus per-system ROM counts and sizes.
 
-### 2. Fetch Archives into `~/retro-incoming` (`aria2c`)
+### 2. Fetch Curated ROMs into `~/retro-incoming` (`aria2c`)
+
+By default, `fetch` filters torrents/magnets (via `aria2c --select-file`) and HTTP directory indexes (e.g. Myrient / archive.org, via `aria2c --input-file`) down to the merged curated game lists (**Tiny Best Set: GO!**, **All Killer, No Filler** for arcade, custom lists in [`lists.yaml`](./lists.yaml) for N64/Dreamcast/Saturn/PSP/NDS/etc., plus [`curation.yaml`](./curation.yaml) and `/opt/retro/curation.yaml` overrides):
 
 ```sh
-# Download a direct URL, magnet link, or local .torrent file into ~/retro-incoming
-retro-manage fetch /path/to/archive.torrent
-retro-manage fetch https://example.com/homebrew-pack.zip --output ~/retro-incoming/nes
+# Preview which curated files would be downloaded from a configured alias
+retro-manage fetch snes --dry-run
+retro-manage fetch n64 --dry-run
 
-# Or define reusable aliases via sops-nix in sources.sops.yaml (linked to ~/.config/retro-manage/sources.yaml):
-#   sops nix/aspects/apps/retro/sources.sops.yaml
-#   fbneo: "https://..."
+# Fetch curated ROMs for one or more aliases (system name inferred from alias)
+retro-manage fetch nes snes gba n64
+
+# Aliases in sources.sops.yaml can be a single URL (defaults to `roms`) or a map of subkeys:
+#   arcade:
+#     roms: "magnet:?..."
+#     chd: "magnet:?..."
+# Fetching `arcade` downloads all subkeys; or target a single subkey with `alias:subkey`:
+retro-manage fetch arcade --dry-run
+retro-manage fetch arcade:chd --dry-run
+
+# Fetch from a direct URL, magnet link, or local .torrent with an explicit system
+retro-manage fetch /path/to/archive.torrent --system snes --dry-run
+retro-manage fetch https://myrient.erista.me/files/... --system n64
+
+# Opt out of curated filtering to download the entire source
+retro-manage fetch fbneo --all-roms
+
+# List configured aliases (managed via sops nix/aspects/apps/retro/sources.sops.yaml)
 retro-manage fetch --list
-retro-manage fetch fbneo
-retro-manage fetch nes snes gba
 ```
+
+*(For arcade/FBNeo torrents or HTTP indexes, run `retro-manage dats arcade fbneo` first so `fetch` can also resolve parent/BIOS dependencies from the DAT.)*
 
 ### 3. Download Official DAT Files
 
@@ -91,13 +109,14 @@ retro-manage curate arcade --input /opt/retro/roms/arcade --dry-run
 retro-manage curate arcade --dat /opt/retro/dats/fbneo.dat
 ```
 
-Default 1G1R filtering:
+Default curated + 1G1R filtering:
 
+- Filters to the merged curated lists (**Tiny Best Set: GO!**, **All Killer, No Filler**, [`lists.yaml`](./lists.yaml), and [`curation.yaml`](./curation.yaml) / `/opt/retro/curation.yaml` overrides) before writing ROMs — pass `--all-roms` to opt out and keep the full 1G1R set, or `--set 32|64|128` to choose the Tiny Best Set tier
 - Prefers English (`EN`) and region priority `USA,WORLD` (excluding Europe-only and non-English / Japan-only releases on console/handheld systems)
 - Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
 - For `arcade` and `fbneo`, excludes mahjong, quiz, casino, poker, pachinko, hanafuda, shogi, trivia, and tabletop/gambling titles
 - Uses `--merge-roms fullnonmerged` for `arcade`, `fbneo`, and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
-- Pass `--filter <file>` to restrict to a custom regex/title allowlist (one pattern per line), or `--no-1g1r` to disable filtering
+- Pass `--filter <file>` to override the curated list with a custom regex/title allowlist (one pattern per line), or `--no-1g1r` to disable 1G1R filtering
 
 ### 6. Clean Existing ROMs In-Place (`clean`)
 
@@ -222,19 +241,22 @@ ______________________________________________________________________
 ## Typical End-to-End Workflow
 
 ```sh
-# 1. Copy raw ROMs to ~/retro-incoming (e.g. via rsync/scp from your laptop)
-# 2. Ensure DATs are downloaded
-retro-manage dats snes
+# 1. Download DATs first (also enables arcade parent/BIOS resolution during fetch)
+retro-manage dats snes n64
+
+# 2. Preview and fetch only curated ROMs into ~/retro-incoming/<system>
+retro-manage fetch snes n64 --dry-run
+retro-manage fetch snes n64
 
 # 3. Compress disc dumps if applicable
 retro-manage chd
 
-# 4. Dry-run and curate
-retro-manage curate snes --dry-run
-retro-manage curate snes
+# 4. Dry-run and verify/curate into /opt/retro/roms/<system>
+retro-manage curate snes n64 --dry-run
+retro-manage curate snes n64
 
-# 5. Scrape metadata, artwork, and videos for ES-DE
-retro-manage scrape snes --videos
+# 5. Scrape metadata, artwork, and videos for only the curated ROMs
+retro-manage scrape snes n64 --videos
 
 # 6. Restart ES-DE to pick up new games (if running)
 sudo systemctl restart cage-tty1

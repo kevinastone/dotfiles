@@ -1,0 +1,449 @@
+# Curated starter game lists for systems not covered by Tiny Best Set: GO!
+# or All Killer, No Filler. Entries match by normalized game title (case-insensitive)
+# against DAT names, torrent/HTTP filenames, and gamelist.xml titles.
+#
+# Personal additions/removals for any system (including these) can go in curation.yaml
+# or via `retro-manage show/hide`.
+
+atari7800:
+  - Alien Brigade
+  - Asteroids
+  - Ballblazer
+  - Basketbrawl
+  - Centipede
+  - Choplifter!
+  - Commando
+  - Crossbow
+  - Dark Chambers
+  - Desert Falcon
+  - Dig Dug
+  - Donkey Kong
+  - Donkey Kong Junior
+  - Fatal Run
+  - Food Fight
+  - Galaga
+  - Ikari Warriors
+  - Joust
+  - Mario Bros.
+  - Midnight Mutants
+  - Ms. Pac-Man
+  - Ninja Golf
+  - Pole Position II
+  - Rampage
+  - "Robotron: 2084"
+  - Scrapyard Dog
+  - Tower Toppler
+  - Xevious
+
+atarilynx:
+  - BattleWheels
+  - Blue Lightning
+  - California Games
+  - Checkered Flag
+  - Chip's Challenge
+  - Crystal Mines II
+  - Electrocop
+  - Gates of Zendocon
+  - "Gauntlet: The Third Encounter"
+  - Joust
+  - Klax
+  - Lemmings
+  - Ms. Pac-Man
+  - Ninja Gaiden
+  - Ninja Gaiden III
+  - Paperboy
+  - Qix
+  - Rampart
+  - RoadBlasters
+  - "Robotron: 2084"
+  - Rygar
+  - S.T.U.N. Runner
+  - Shadow of the Beast
+  - Shanghai
+  - Steel Talons
+  - Switchblade II
+  - Todd's Adventures in Slime World
+  - Toki
+  - Viking Child
+  - Warbirds
+  - Xybots
+  - Zarlor Mercenary
+
+dreamcast:
+  - Bangai-O
+  - Border Down
+  - Cannon Spike
+  - Capcom vs. SNK
+  - ChuChu Rocket!
+  - Confidential Mission
+  - Crazy Taxi
+  - Crazy Taxi 2
+  - Daytona USA
+  - Dead or Alive 2
+  - Dynamite Cop
+  - "Ecco the Dolphin: Defender of the Future"
+  - Gauntlet Legends
+  - Giga Wing
+  - Giga Wing 2
+  - Grandia II
+  - Gunbird 2
+  - Headhunter
+  - House of the Dead 2
+  - Hydro Thunder
+  - Ikaruga
+  - Jet Grind Radio
+  - Jet Set Radio
+  - "Legacy of Kain: Soul Reaver"
+  - Mars Matrix
+  - Marvel vs. Capcom 2
+  - MDK2
+  - Metropolis Street Racer
+  - NBA 2K1
+  - NFL 2K1
+  - Phantasy Star Online
+  - Power Stone
+  - Power Stone 2
+  - "Rayman 2: The Great Escape"
+  - "Resident Evil - Code: Veronica"
+  - Rez
+  - Samba de Amigo
+  - San Francisco Rush 2049
+  - Sega Rally 2
+  - Shenmue
+  - Shenmue II
+  - Skies of Arcadia
+  - Sonic Adventure
+  - Sonic Adventure 2
+  - Soulcalibur
+  - Space Channel 5
+  - "Street Fighter III: 3rd Strike"
+  - Tennis 2K2
+  - Tony Hawk's Pro Skater 2
+  - Toy Commander
+  - Typing of the Dead
+  - Under Defeat
+  - Virtua Fighter 3tb
+  - Virtua Tennis
+  - Zero Gunner 2
+  - Zombie Revenge
+
+n64:
+  - 1080 Snowboarding
+  - Banjo-Kazooie
+  - Banjo-Tooie
+  - Beetle Adventure Racing!
+  - Blast Corps
+  - Bomberman 64
+  - Bomberman Hero
+  - "Castlevania: Legacy of Darkness"
+  - Conker's Bad Fur Day
+  - Cruis'n USA
+  - Cruis'n World
+  - Diddy Kong Racing
+  - Donkey Kong 64
+  - Doom 64
+  - Dr. Mario 64
+  - Excitebike 64
+  - F-Zero X
+  - Gauntlet Legends
+  - Goemon's Great Adventure
+  - GoldenEye 007
+  - Harvest Moon 64
+  - Hydro Thunder
+  - Jet Force Gemini
+  - "Kirby 64: The Crystal Shards"
+  - "Legend of Zelda, The: Majora's Mask"
+  - "Legend of Zelda, The: Ocarina of Time"
+  - Mario Golf
+  - Mario Kart 64
+  - Mario Party
+  - Mario Party 2
+  - Mario Party 3
+  - Mario Tennis
+  - Mischief Makers
+  - Mystical Ninja Starring Goemon
+  - NBA Hangtime
+  - NFL Blitz 2000
+  - "Ogre Battle 64: Person of Lordly Caliber"
+  - Paper Mario
+  - Perfect Dark
+  - Pilotwings 64
+  - Pokemon Puzzle League
+  - Pokemon Snap
+  - Pokemon Stadium
+  - Pokemon Stadium 2
+  - Quake 64
+  - Quake II
+  - Rampage World Tour
+  - "Rayman 2: The Great Escape"
+  - Resident Evil 2
+  - Ridge Racer 64
+  - "Rush 2: Extreme Racing USA"
+  - "San Francisco Rush: Extreme Racing"
+  - Sin and Punishment
+  - Snowboard Kids
+  - Snowboard Kids 2
+  - Space Station Silicon Valley
+  - Star Fox 64
+  - "Star Wars Episode I: Racer"
+  - "Star Wars: Rogue Squadron"
+  - "Star Wars: Shadows of the Empire"
+  - Super Mario 64
+  - Super Smash Bros.
+  - Tetrisphere
+  - Tony Hawk's Pro Skater
+  - Tony Hawk's Pro Skater 2
+  - "Turok 2: Seeds of Evil"
+  - "Turok: Dinosaur Hunter"
+  - Wave Race 64
+  - Wayne Gretzky's 3D Hockey
+  - WCW/nWo Revenge
+  - Wipeout 64
+  - WWF No Mercy
+  - Yoshi's Story
+
+nds:
+  - "Advance Wars: Days of Ruin"
+  - "Advance Wars: Dual Strike"
+  - "Animal Crossing: Wild World"
+  - "Apollo Justice: Ace Attorney"
+  - "Castlevania: Dawn of Sorrow"
+  - "Castlevania: Order of Ecclesia"
+  - "Castlevania: Portrait of Ruin"
+  - Chrono Trigger
+  - Clubhouse Games
+  - Contra 4
+  - "Dragon Quest IX: Sentinels of the Starry Skies"
+  - "Dragon Quest V: Hand of the Heavenly Bride"
+  - Elite Beat Agents
+  - Final Fantasy IV
+  - "Final Fantasy Tactics A2: Grimoire of the Rift"
+  - "Fire Emblem: Shadow Dragon"
+  - "Ghost Trick: Phantom Detective"
+  - "Grand Theft Auto: Chinatown Wars"
+  - Harvest Moon DS
+  - "Hotel Dusk: Room 215"
+  - Kirby Super Star Ultra
+  - "Kirby: Canvas Curse"
+  - "Kirby: Mass Attack"
+  - "Legend of Zelda, The: Phantom Hourglass"
+  - "Legend of Zelda, The: Spirit Tracks"
+  - "Mario & Luigi: Bowser's Inside Story"
+  - "Mario & Luigi: Partners in Time"
+  - Mario Kart DS
+  - Mega Man ZX
+  - Mega Man ZX Advent
+  - Meteos
+  - "Metroid Prime: Hunters"
+  - New Super Mario Bros.
+  - Nine Hours, Nine Persons, Nine Doors
+  - Okamiden
+  - "Phoenix Wright: Ace Attorney"
+  - "Phoenix Wright: Ace Attorney: Justice for All"
+  - "Phoenix Wright: Ace Attorney: Trials and Tribulations"
+  - Picross 3D
+  - Picross DS
+  - Pokemon Black Version
+  - Pokemon Black Version 2
+  - Pokemon HeartGold Version
+  - Pokemon Platinum Version
+  - Pokemon SoulSilver Version
+  - Pokemon White Version
+  - Pokemon White Version 2
+  - Professor Layton and the Curious Village
+  - Professor Layton and the Diabolical Box
+  - Professor Layton and the Unwound Future
+  - Radiant Historia
+  - Rhythm Heaven
+  - "Rune Factory 3: A Fantasy Harvest Moon"
+  - "Shin Megami Tensei: Devil Survivor"
+  - "Shin Megami Tensei: Strange Journey"
+  - "Solatorobo: Red the Hunter"
+  - Sonic Rush
+  - Sonic Rush Adventure
+  - Super Mario 64 DS
+  - Tetris DS
+  - "WarioWare: Touched!"
+  - World Ends with You, The
+  - Yoshi's Island DS
+
+ngp:
+  - Baseball Stars
+  - Crush Roller
+  - King of Fighters R-1
+  - "Metal Slug: 1st Mission"
+  - Neo Cherry Master
+  - Neo Turf Masters
+  - Pac-Man
+  - Pocket Tennis
+  - Puzzle Link
+  - Samurai Shodown!
+
+ngpc:
+  - Baseball Stars Color
+  - Biomotor Unitron
+  - Bust-A-Move Pocket
+  - Cool Boarders Pocket
+  - "Cotton: Fantastic Night Dreams"
+  - Crush Roller
+  - "Dark Arms: Beast Buster 1999"
+  - Dive Alert
+  - "Evolution: Eternal Dungeons"
+  - Faselei!
+  - "Fatal Fury: First Contact"
+  - King of Fighters R-2
+  - "Last Blade, The: Beyond the Destiny"
+  - Magical Drop Pocket
+  - "Metal Slug: 1st Mission"
+  - "Metal Slug: 2nd Mission"
+  - Neo Turf Masters
+  - Pac-Man
+  - Picture Puzzle
+  - Pocket Tennis Color
+  - Puyo Pop
+  - Puzzle Bobble Mini
+  - Puzzle Link 2
+  - Samurai Shodown! 2
+  - Shanghai Mini
+  - SNK Gals' Fighters
+  - "SNK vs. Capcom: Card Fighters' Clash"
+  - "SNK vs. Capcom: The Match of the Millennium"
+  - "Sonic the Hedgehog: Pocket Adventure"
+
+psp:
+  - Burnout Dominator
+  - Burnout Legends
+  - "Castlevania: The Dracula X Chronicles"
+  - "Crisis Core: Final Fantasy VII"
+  - Daxter
+  - "Disgaea: Afternoon of Darkness"
+  - "Dissidia 012: Final Fantasy"
+  - "Final Fantasy IV: The Complete Collection"
+  - "Final Fantasy Tactics: The War of the Lions"
+  - "God of War: Chains of Olympus"
+  - "God of War: Ghost of Sparta"
+  - Gran Turismo
+  - "Grand Theft Auto: Chinatown Wars"
+  - "Grand Theft Auto: Liberty City Stories"
+  - "Grand Theft Auto: Vice City Stories"
+  - Half-Minute Hero
+  - "Hot Shots Golf: Open Tee 2"
+  - "Jak and Daxter: The Lost Frontier"
+  - Jeanne d'Arc
+  - "Killzone: Liberation"
+  - "Kingdom Hearts: Birth by Sleep"
+  - "Legend of Heroes, The: Trails in the Sky"
+  - LittleBigPlanet
+  - LocoRoco
+  - LocoRoco 2
+  - Lumines
+  - Lumines II
+  - Mega Man Maverick Hunter X
+  - Mega Man Powered Up
+  - "Metal Gear Solid: Peace Walker"
+  - "Metal Gear Solid: Portable Ops"
+  - "Midnight Club 3: DUB Edition"
+  - Monster Hunter Freedom Unite
+  - "MotorStorm: Arctic Edge"
+  - "OutRun 2006: Coast 2 Coast"
+  - Patapon
+  - Patapon 2
+  - Patapon 3
+  - Persona 3 Portable
+  - "Ratchet & Clank: Size Matters"
+  - "Resistance: Retribution"
+  - Ridge Racer
+  - Ridge Racer 2
+  - "Silent Hill: Origins"
+  - "Silent Hill: Shattered Memories"
+  - "Soulcalibur: Broken Destiny"
+  - "Star Ocean: First Departure"
+  - "Star Ocean: Second Evolution"
+  - Street Fighter Alpha 3 MAX
+  - "Syphon Filter: Dark Mirror"
+  - "Tactics Ogre: Let Us Cling Together"
+  - "Tekken 5: Dark Resurrection"
+  - Tekken 6
+  - Ultimate Ghosts 'n Goblins
+  - Valkyria Chronicles II
+  - Wipeout Pulse
+  - Wipeout Pure
+  - Ys Seven
+  - "Ys: The Oath in Felghana"
+
+saturn:
+  - "Albert Odyssey: Legend of Eldean"
+  - Astal
+  - Batsugun
+  - Bug!
+  - Burning Rangers
+  - "Castlevania: Symphony of the Night"
+  - Christmas NiGHTS into Dreams...
+  - Clockwork Knight
+  - Clockwork Knight 2
+  - Cotton 2
+  - Darius Gaiden
+  - Daytona USA
+  - DecAthlete
+  - Die Hard Arcade
+  - DoDonPachi
+  - Dragon Force
+  - Duke Nukem 3D
+  - Exhumed
+  - Fighters Megamix
+  - Fighting Vipers
+  - Galactic Attack
+  - Grandia
+  - Guardian Heroes
+  - House of the Dead, The
+  - Layer Section
+  - Magic Knight Rayearth
+  - Marvel Super Heroes
+  - Mega Man 8
+  - Mega Man X4
+  - Nights into Dreams...
+  - Panzer Dragoon
+  - Panzer Dragoon II Zwei
+  - Panzer Dragoon Saga
+  - Policenauts
+  - PowerSlave
+  - Quake
+  - Radiant Silvergun
+  - Resident Evil
+  - Saturn Bomberman
+  - Sega Rally Championship
+  - Shining Force III
+  - Shining the Holy Ark
+  - Silhouette Mirage
+  - Sonic Jam
+  - Sonic R
+  - Soukyugurentai
+  - Steep Slope Sliders
+  - Street Fighter Alpha 2
+  - Street Fighter Alpha 3
+  - Tomb Raider
+  - Vampire Savior
+  - Virtua Cop
+  - Virtua Cop 2
+  - Virtua Fighter 2
+  - Winter Heat
+  - X-Men vs. Street Fighter
+
+sega32x:
+  - After Burner Complete
+  - Blackthorne
+  - Darxide
+  - Doom
+  - Knuckles' Chaotix
+  - Kolibri
+  - Metal Head
+  - Mortal Kombat II
+  - NBA Jam Tournament Edition
+  - Primal Rage
+  - Shadow Squadron
+  - Space Harrier
+  - Star Wars Arcade
+  - Tempo
+  - Virtua Fighter
+  - Virtua Racing Deluxe
+  - Zaxxon's Motherbase 2000

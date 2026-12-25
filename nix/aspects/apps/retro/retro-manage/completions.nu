@@ -76,8 +76,30 @@ export def complete-fetch-sources []: nothing -> list<record<value: string, desc
     if ($cfg | path exists) {
         try {
             open $cfg
-            | transpose value description
-            | sort-by value
+            | transpose alias val
+            | sort-by alias
+            | each {|row|
+                if ($row.val | describe | str starts-with "record") {
+                    let subkeys = $row.val | columns | sort
+                    let parent = {
+                        value: $row.alias
+                        description: $"all: ($subkeys | str join ', ')"
+                    }
+                    let children = (
+                        $subkeys
+                        | each {|k|
+                            {
+                                value: $"($row.alias):($k)"
+                                description: ($row.val | get $k | into string)
+                            }
+                        }
+                    )
+                    [$parent] | append $children
+                } else {
+                    [{value: $row.alias description: ($row.val | into string)}]
+                }
+            }
+            | flatten
         } catch {
             []
         }

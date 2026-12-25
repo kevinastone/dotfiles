@@ -1,5 +1,6 @@
 use common.nu *
 use completions.nu *
+use curation.nu *
 
 def resolve-dat [system: string, dat?: path]: nothing -> string {
     if $dat != null {
@@ -155,6 +156,8 @@ def curate-system [
     dry_run: bool
     no_1g1r: bool
     verify: bool
+    all_roms: bool
+    max_set: int
     dat?: path
     input?: path
     filter?: path
@@ -164,12 +167,37 @@ def curate-system [
     let output_dir = $base | path join "roms" $system
     let dat_path = resolve-dat $system $dat
 
+    let curated_res = if ($filter == null) and (not $all_roms) {
+        let res = build-curated-dat-filter $system $dat_path $max_set
+        if $res.filter_file != null {
+            print $"Curated filter for ($system): ($res.matched)/($res.total) DAT entries matched"
+        } else {
+            print $"Note: no curated list configured for ($system); using full 1G1R."
+        }
+        $res
+    } else {
+        {
+            filter_file: null
+            matched: 0
+            total: 0
+            rom_names: []
+        }
+    }
+    let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
+    let tmp_filter = $curated_res.filter_file
+
     let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
         build-arcade-exclude-file $dat_path
     } else {
         null
     }
-    let filter_args = igir-filter-args $system $no_1g1r $verify $filter $exclude_file
+    let filter_args = (igir-filter-args
+        $system
+        $no_1g1r
+        $verify
+        $effective_filter
+        $exclude_file
+    )
 
     try {
         if $dry_run {
@@ -196,21 +224,25 @@ def curate-system [
         }
     } catch {|err|
         if $exclude_file != null { rm -f $exclude_file }
+        if $tmp_filter != null { rm -f $tmp_filter }
         error make $err
     }
     if $exclude_file != null { rm -f $exclude_file }
+    if $tmp_filter != null { rm -f $tmp_filter }
 }
 
-# Verify, deduplicate (1G1R), and sort new ROMs into /opt/retro/roms/<system> using igir
+# Verify, deduplicate (1G1R), and sort curated ROMs into /opt/retro/roms/<system> using igir
 export def "main curate" [
     ...systems: string@complete-dats-systems # Target ES-DE system name(s) (e.g. arcade snes psx)
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
     --input (-i): path # Input directory with raw ROMs (defaults to ~/retro-incoming/<system> or ~/retro-incoming; single system only)
     --move # Move verified ROMs instead of copying
     --dry-run # Audit against DAT without writing output files
+    --all-roms # Disable curated game list filtering and keep full 1G1R set
+    --set: int@complete-curated-sets = 128 # Tiny Best Set tier to include in curated mode (32, 64, or 128)
     --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
-    --filter (-f): path # Optional regex/title allowlist file (one pattern per line; single system only)
+    --filter (-f): path # Optional regex/title allowlist file (overrides curated list; single system only)
 ] {
     let targets = $systems | uniq
     if ($targets | is-empty) {
@@ -237,6 +269,8 @@ export def "main curate" [
             $dry_run
             $no_1g1r
             $verify
+            $all_roms
+            $set
             $dat
             $input
             $filter
@@ -248,6 +282,8 @@ def clean-system [
     dry_run: bool
     no_1g1r: bool
     verify: bool
+    all_roms: bool
+    max_set: int
     dat?: path
     filter?: path
 ] {
@@ -255,12 +291,37 @@ def clean-system [
     let rom_dir = $roms_root | path join $system
     let dat_path = resolve-dat $system $dat
 
+    let curated_res = if ($filter == null) and (not $all_roms) {
+        let res = build-curated-dat-filter $system $dat_path $max_set
+        if $res.filter_file != null {
+            print $"Curated filter for ($system): ($res.matched)/($res.total) DAT entries matched"
+        } else {
+            print $"Note: no curated list configured for ($system); using full 1G1R."
+        }
+        $res
+    } else {
+        {
+            filter_file: null
+            matched: 0
+            total: 0
+            rom_names: []
+        }
+    }
+    let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
+    let tmp_filter = $curated_res.filter_file
+
     let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
         build-arcade-exclude-file $dat_path
     } else {
         null
     }
-    let filter_args = igir-filter-args $system $no_1g1r $verify $filter $exclude_file
+    let filter_args = (igir-filter-args
+        $system
+        $no_1g1r
+        $verify
+        $effective_filter
+        $exclude_file
+    )
 
     if $dry_run {
         try {
@@ -272,9 +333,11 @@ def clean-system [
             )
         } catch {|err|
             if $exclude_file != null { rm -f $exclude_file }
+            if $tmp_filter != null { rm -f $tmp_filter }
             error make $err
         }
         if $exclude_file != null { rm -f $exclude_file }
+        if $tmp_filter != null { rm -f $tmp_filter }
         return
     }
 
@@ -283,6 +346,7 @@ def clean-system [
 
     if ($backup_dir | path exists) {
         if $exclude_file != null { rm -f $exclude_file }
+        if $tmp_filter != null { rm -f $tmp_filter }
         error make {
             msg: $"Backup directory already exists: ($backup_dir). Remove or restore it before cleaning again."
         }
@@ -305,9 +369,11 @@ def clean-system [
         ^igir ...$args
     } catch {|err|
         if $exclude_file != null { rm -f $exclude_file }
+        if $tmp_filter != null { rm -f $tmp_filter }
         error make $err
     }
     if $exclude_file != null { rm -f $exclude_file }
+    if $tmp_filter != null { rm -f $tmp_filter }
 
     let before_count = ls $rom_dir | where type == file | length
     let after_count = ls $staging_dir | where type == file | length
@@ -329,9 +395,11 @@ export def "main clean" [
     --all (-a) # Clean all non-empty systems under /opt/retro/roms
     --dat (-d): path # Path to DAT/XML file (defaults to /opt/retro/dats/<system>.{dat,xml}; single system only)
     --dry-run # Audit existing ROMs against the DAT without modifying anything
+    --all-roms # Disable curated game list filtering and keep full 1G1R set
+    --set: int@complete-curated-sets = 128 # Tiny Best Set tier to include in curated mode (32, 64, or 128)
     --no-1g1r # Disable 1G1R and arcade junk filtering (keep all regions/clones)
     --verify # Decompress archives to compute full SHA-1 checksums (slower)
-    --filter (-f): path # Optional regex/title allowlist file (one pattern per line; single system only)
+    --filter (-f): path # Optional regex/title allowlist file (overrides curated list; single system only)
 ] {
     let roms_root = (retro-dir) | path join "roms"
 
@@ -379,6 +447,8 @@ export def "main clean" [
             $dry_run
             $no_1g1r
             $verify
+            $all_roms
+            $set
             $dat
             $filter
         ) }

@@ -23,7 +23,10 @@ let
         {
           key = "nix/aspects/apps/retro/manage.nix#nixos";
 
-          nixpkgs.overlays = [ overlays.tiny-best-set ];
+          nixpkgs.overlays = [
+            overlays.all-killer-no-filler
+            overlays.tiny-best-set
+          ];
 
           sops.secrets = {
             screenscraper_creds.sopsFile = ./skyscraper.sops.yaml;
@@ -92,6 +95,48 @@ let
               ];
             }
           );
+          curatedGamesJson =
+            pkgs.runCommand "retro-curated-games.json"
+              {
+                nativeBuildInputs = [ pkgs.nushell ];
+              }
+              ''
+                nu -c '
+                  let tbs = open "${pkgs.tiny-best-set}/share/tiny-best-set/games.json"
+                  let aknf = open "${pkgs.all-killer-no-filler}/share/all-killer-no-filler/games.json"
+                  let custom_raw = open "${./lists.yaml}"
+                  let custom = (
+                    $custom_raw
+                    | transpose sys titles
+                    | each {|row|
+                        {
+                          key: $row.sys
+                          val: ($row.titles | each {|t| {name: $t rom: "" set: 32} })
+                        }
+                      }
+                    | reduce -f {} {|it, acc| $acc | upsert $it.key $it.val }
+                  )
+                  let all_systems = (
+                    ($tbs | columns)
+                    | append ($aknf | columns)
+                    | append ($custom | columns)
+                    | uniq
+                    | sort
+                  )
+                  let merged = (
+                    $all_systems
+                    | reduce -f {} {|sys, acc|
+                        let entries = (
+                          ($tbs | get --optional $sys | default [])
+                          | append ($aknf | get --optional $sys | default [])
+                          | append ($custom | get --optional $sys | default [])
+                        )
+                        $acc | upsert $sys $entries
+                      }
+                  )
+                  $merged | to json --raw | save --force $env.out
+                '
+              '';
           retroManage = flakeLib.writeNuBin pkgs {
             name = "retro-manage";
             script = ./retro-manage/main.nu;
@@ -102,11 +147,12 @@ let
               pkgs.coreutils
               pkgs.igir
               pkgs.mame-tools
+              pkgs.ripgrep
               pkgs.skyscraper
               pkgs.unzip
             ];
             env = {
-              RETRO_CURATED_FILE = "${pkgs.tiny-best-set}/share/tiny-best-set/games.json";
+              RETRO_CURATED_FILE = "${curatedGamesJson}";
               RETRO_CURATION_FILE = "${./curation.yaml}";
               RETRO_DATA_DIR = dataDirectory;
               RETRO_DATS_FILE = "${datsJson}";

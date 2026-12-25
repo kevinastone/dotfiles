@@ -1,5 +1,6 @@
 use common.nu *
 use completions.nu *
+use curation.nu *
 
 def load-filter-config []: nothing -> record {
     let default_cfg = {
@@ -26,26 +27,6 @@ def load-filter-config []: nothing -> record {
     } else {
         $default_cfg
     }
-}
-
-def local-curation-file []: nothing -> string {
-    (retro-dir) | path join "curation.yaml"
-}
-
-def load-yaml-map [path: string]: nothing -> record {
-    if ($path | is-empty) or (not ($path | path exists)) {
-        return {}
-    }
-    let data = try { open $path } catch { {} }
-    if $data == null { {} } else { $data }
-}
-
-def build-match-set [entries: list<any>]: nothing -> record {
-    let str_entries = $entries | where {|e| ($e | describe) == "string" }
-    let rule_entries = $entries | where {|e| $e | describe | str starts-with "record" }
-    let roms = $str_entries | each {|e| $e | str trim | str lowercase } | where {|r| $r | is-not-empty } | uniq
-    let titles = $str_entries | each {|e| normalize-title $e } | where {|t| $t | is-not-empty } | uniq
-    {roms: $roms, titles: $titles, rules: $rule_entries}
 }
 
 def matches-rule [children: list<any>, rule: record]: nothing -> bool {
@@ -82,196 +63,6 @@ def matches-override [children: list<any>, set: record]: nothing -> bool {
         }
     }
     false
-}
-
-def entry-key [entry]: nothing -> string {
-    if ($entry | describe | str starts-with "record") {
-        $entry | to json --raw
-    } else {
-        let norm = normalize-title $entry
-        if ($norm | is-not-empty) {
-            $norm
-        } else {
-            $entry | str trim | str lowercase
-        }
-    }
-}
-
-def format-override-entry [entry]: nothing -> string {
-    if ($entry | describe | str starts-with "record") {
-        $entry | transpose k v | each {|r| $"($r.k)=($r.v)" } | str join ", "
-    } else {
-        $entry | into string
-    }
-}
-
-def load-curation-overrides [system: string]: nothing -> record {
-    let decl_map = load-yaml-map ($env.RETRO_CURATION_FILE? | default "")
-    let local_map = load-yaml-map (local-curation-file)
-
-    let decl_sys = $decl_map | get --optional $system | default {}
-    let local_sys = $local_map | get --optional $system | default {}
-
-    let decl_inc = $decl_sys | get --optional include | default []
-    let decl_exc = $decl_sys | get --optional exclude | default []
-    let local_inc = $local_sys | get --optional include | default []
-    let local_exc = $local_sys | get --optional exclude | default []
-
-    let local_inc_keys = $local_inc | each {|e| entry-key $e }
-    let local_exc_keys = $local_exc | each {|e| entry-key $e }
-
-    let eff_inc = (
-        ($decl_inc | where {|e| (entry-key $e) not-in $local_exc_keys })
-        | append $local_inc
-        | uniq
-    )
-    let eff_exc = (
-        ($decl_exc | where {|e| (entry-key $e) not-in $local_inc_keys })
-        | append $local_exc
-        | uniq
-    )
-
-    {
-        include: (build-match-set $eff_inc)
-        exclude: (build-match-set $eff_exc)
-        include_raw: $eff_inc
-        exclude_raw: $eff_exc
-    }
-}
-
-def load-curated-list [system: string, max_set: int]: nothing -> record {
-    let curated_path = $env.RETRO_CURATED_FILE? | default ""
-    if ($curated_path | is-empty) or (not ($curated_path | path exists)) {
-        error make {msg: "Curated game list not found (RETRO_CURATED_FILE is not set)."}
-    }
-    let all_systems = open $curated_path
-    let entries = $all_systems | get --optional $system | default [] | where set <= $max_set
-    let roms = $entries | get rom | where {|r| $r | is-not-empty } | each {|r| $r | str lowercase } | uniq
-    let titles = $entries | get name | each {|n| normalize-title $n } | where {|t| $t | is-not-empty } | uniq
-    {
-        has_list: ($entries | is-not-empty)
-        roms: $roms
-        titles: $titles
-    }
-}
-
-def clean-display-name [raw: string]: nothing -> string {
-    $raw
-    | str replace --all --regex '\s*\([^)]*\)' ''
-    | str replace --all --regex '\s*\[[^\]]*\]' ''
-    | str trim
-}
-
-def normalize-title [raw: string]: nothing -> string {
-    $raw
-    | str replace --all --regex '\([^)]*\)' ''
-    | str replace --all --regex '\[[^\]]*\]' ''
-    | str lowercase
-    | str replace --regex '^the\s+' ''
-    | str replace --regex ',\s*the\s*$' ''
-    | str replace --all --regex '[^a-z0-9]+' ' '
-    | str trim
-}
-
-def rom-stem [path: string]: nothing -> string {
-    let base = $path | path basename
-    let parsed = $base | path parse
-    $parsed.stem | str lowercase
-}
-
-def dedupe-key [display_name: string, path: string]: nothing -> string {
-    let base = if ($display_name | is-not-empty) {
-        normalize-title $display_name
-    } else {
-        normalize-title (rom-stem $path)
-    }
-    if ($base | is-empty) {
-        return ($path | str lowercase)
-    }
-    let disc = $path | str lowercase | parse --regex '\(disc\s*(?P<num>\d+)\)'
-    if ($disc | is-not-empty) {
-        $"($base) [disc ($disc | first | get num)]"
-    } else {
-        $base
-    }
-}
-
-def rom-priority [path: string, children: list<any>]: nothing -> int {
-    let lower = $path | str lowercase
-    mut score = 0
-
-    if ($lower | str contains "(usa)") {
-        $score = $score + 300
-    } else if ($lower | str contains "(usa,") {
-        $score = $score + 250
-    } else if ($lower | str contains "(world") {
-        $score = $score + 200
-    } else if ($lower | str contains "(europe") {
-        $score = $score + 100
-    }
-
-    let rev_num = $lower | parse --regex '\(rev\s*(?P<n>\d+)\)'
-    if ($rev_num | is-not-empty) {
-        let n = try {
-            $rev_num | first | get n | into int
-        } catch {
-            0
-        }
-        $score = $score + ($n * 10)
-    } else {
-        let rev_alpha = $lower | parse --regex '\(rev\s*(?P<c>[a-z])\)'
-        if ($rev_alpha | is-not-empty) {
-            let c = $rev_alpha | first | get c
-            let letters = [
-                "a"
-                "b"
-                "c"
-                "d"
-                "e"
-                "f"
-                "g"
-                "h"
-                "i"
-                "j"
-            ]
-            let idx = $letters | enumerate | where item == $c | get --optional 0.index
-            if $idx != null {
-                $score = $score + (($idx + 1) * 10)
-            }
-        }
-    }
-
-    let ver = $lower | parse --regex '\(v\d+\.(?P<minor>\d+)\)'
-    if ($ver | is-not-empty) {
-        let m = try {
-            $ver | first | get minor | into int
-        } catch {
-            0
-        }
-        $score = $score + ($m * 10)
-    }
-
-    for tag in [
-        "virtual console"
-        "switch online"
-        "classic"
-        "mini"
-        "alt"
-        "beta"
-        "proto"
-        "unl"
-        "sega channel"
-    ] {
-        if ($lower | str contains $tag) {
-            $score = $score - 50
-        }
-    }
-
-    if (xml-child-text $children "rating" | is-not-empty) {
-        $score = $score + 5
-    }
-
-    $score
 }
 
 def list-rom-files [rom_dir: path]: nothing -> list<string> {
@@ -385,7 +176,7 @@ export def filter-system [
     let curated_data = if $curated and (not $reset) {
         let data = load-curated-list $system $set
         if (not $data.has_list) and (not $has_custom_includes) {
-            print $"Skipping ($system): not covered by Tiny Best Set or custom curation."
+            print $"Skipping ($system): not covered by curated lists or custom overrides."
             return
         }
         $data
@@ -474,7 +265,7 @@ export def filter-system [
                 display_name: $display_name
                 path: $path
                 key: (dedupe-key $display_name $path)
-                score: (rom-priority $path $children)
+                score: (rom-priority $path --has-rating=(xml-child-text $children "rating" | is-not-empty))
                 reason: $reason
             }
         }
@@ -547,7 +338,7 @@ export def filter-system [
     if $reset {
         print $"Reset ($system)($mode): ($total) games visible \(all unhidden\)"
     } else if $curated {
-        print $"Curated ($system) \(Tiny Best Set ($set)GB\)($mode): ($visible_count) visible, ($hidden_count) hidden($dedupe_note) \(of ($total) total\)"
+        print $"Curated ($system) \(set ($set)GB\)($mode): ($visible_count) visible, ($hidden_count) hidden($dedupe_note) \(of ($total) total\)"
     } else {
         print $"Filtered ($system)($mode): ($visible_count) visible, ($hidden_count) hidden($dedupe_note) \(of ($total) total\)"
     }
@@ -572,7 +363,7 @@ export def filter-system [
 export def "main filter" [
     ...systems: string@complete-filter-systems # Target ES-DE system name(s) (e.g. arcade genesis snes)
     --all (-a) # Filter all systems under /opt/retro/{roms,gamelists}
-    --curated (-c) # Keep only games in the Tiny Best Set: GO! curated list
+    --curated (-c) # Keep only games in the curated lists (Tiny Best Set, All Killer No Filler, and custom lists)
     --set: int@complete-curated-sets = 128 # Tiny Best Set tier to include with --curated (32, 64, or 128)
     --min-rating (-r): float # Hide games with rating below this threshold (0.0-1.0; 0 to disable)
     --exclude-genre (-g): list<string> # Override excluded genre substrings (case-insensitive)
@@ -669,7 +460,7 @@ def apply-visibility-to-gamelist [system: string, games: list<string>, hide: boo
                 {
                     idx: $row.index
                     key: (dedupe-key $display $path)
-                    score: (rom-priority $path $children)
+                    score: (rom-priority $path --has-rating=(xml-child-text $children "rating" | is-not-empty))
                 }
             } else {
                 null
