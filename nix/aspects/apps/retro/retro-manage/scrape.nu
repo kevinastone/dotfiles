@@ -61,7 +61,6 @@ def scrape-system [
 
     # Map ES-DE system names where Skyscraper expects a different platform identifier
     let platform = match $system {
-        fbneo => "arcade"
         genesis => "megadrive"
         _ => $system
     }
@@ -86,7 +85,6 @@ def scrape-system [
     let unpack = $source == "screenscraper" and ($system not-in [
         "arcade"
         "dreamcast"
-        "fbneo"
         "neogeo"
         "psp"
         "psx"

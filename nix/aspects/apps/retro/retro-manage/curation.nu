@@ -320,7 +320,7 @@ export def regex-escape [s: string]: nothing -> string {
 }
 
 export def is-arcade-system [system: string]: nothing -> bool {
-    $system in ["arcade" "fbneo" "neogeo"]
+    $system in ["arcade" "neogeo"]
 }
 
 export def parse-dat-games [dat_path: path]: nothing -> table {

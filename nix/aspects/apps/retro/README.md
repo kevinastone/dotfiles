@@ -60,13 +60,13 @@ retro-manage fetch /path/to/archive.torrent --system snes --dry-run
 retro-manage fetch https://myrient.erista.me/files/... --system n64
 
 # Opt out of curated filtering to download the entire source
-retro-manage fetch fbneo --all-roms
+retro-manage fetch arcade --all-roms
 
 # List configured aliases (managed via sops nix/aspects/apps/retro/sources.sops.yaml)
 retro-manage fetch --list
 ```
 
-*(For arcade/FBNeo torrents or HTTP indexes, run `retro-manage dats arcade fbneo` first so `fetch` can also resolve parent/BIOS dependencies from the DAT.)*
+*(For arcade torrents or HTTP indexes, run `retro-manage dats arcade` first so `fetch` can also resolve parent/BIOS dependencies from the DAT.)*
 
 ### 3. Download Official DAT Files
 
@@ -106,7 +106,6 @@ retro-manage curate nes snes gba --verify
 # Move instead of copy, or specify a custom input directory / DAT
 retro-manage curate psx --move
 retro-manage curate arcade --input /opt/retro/roms/arcade --dry-run
-retro-manage curate arcade --dat /opt/retro/dats/fbneo.dat
 ```
 
 Default curated + 1G1R filtering:
@@ -114,8 +113,8 @@ Default curated + 1G1R filtering:
 - Filters to the merged curated lists (**Tiny Best Set: GO!**, **All Killer, No Filler**, [`lists.yaml`](./lists.yaml), and [`curation.yaml`](./curation.yaml) / `/opt/retro/curation.yaml` overrides) before writing ROMs — pass `--all-roms` to opt out and keep the full 1G1R set, or `--set 32|64|128` to choose the Tiny Best Set tier
 - Prefers English (`EN`) and region priority `USA,WORLD` (excluding Europe-only and non-English / Japan-only releases on console/handheld systems)
 - Excludes BIOS, devices, unlicensed, demos, betas, protos, and samples
-- For `arcade` and `fbneo`, excludes mahjong, quiz, casino, poker, pachinko, hanafuda, shogi, trivia, and tabletop/gambling titles
-- Uses `--merge-roms fullnonmerged` for `arcade`, `fbneo`, and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
+- For `arcade`, excludes mahjong, quiz, casino, poker, pachinko, hanafuda, shogi, trivia, and tabletop/gambling titles
+- Uses `--merge-roms fullnonmerged` for `arcade` and `neogeo` so every `.zip` is self-contained (including required BIOS/device files)
 - Pass `--filter <file>` to override the curated list with a custom regex/title allowlist (one pattern per line), or `--no-1g1r` to disable 1G1R filtering
 
 ### 6. Clean Existing ROMs In-Place (`clean`)
@@ -149,7 +148,7 @@ retro-manage thumbnails --all
 retro-manage thumbnails --all --types covers,screenshots
 ```
 
-*(For `arcade`, `fbneo`, and `neogeo`, use `retro-manage scrape <system> --source arcadedb` instead.)*
+*(For `arcade` and `neogeo`, use `retro-manage scrape <system> --source arcadedb` instead.)*
 
 ### 8. Scrape Full Metadata & Videos (`Skyscraper`)
 

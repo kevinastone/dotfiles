@@ -25,7 +25,7 @@ def is-headered [system: string]: nothing -> bool {
 }
 
 def is-arcade [system: string]: nothing -> bool {
-    $system in ["arcade" "fbneo" "neogeo"]
+    $system in ["arcade" "neogeo"]
 }
 
 def igir-write-args [system: string, action: string]: nothing -> list<string> {
@@ -186,7 +186,7 @@ def curate-system [
     let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
     let tmp_filter = $curated_res.filter_file
 
-    let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
+    let exclude_file = if (not $no_1g1r) and ($system == "arcade") {
         build-arcade-exclude-file $dat_path
     } else {
         null
@@ -310,7 +310,7 @@ def clean-system [
     let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
     let tmp_filter = $curated_res.filter_file
 
-    let exclude_file = if (not $no_1g1r) and ($system in ["arcade" "fbneo"]) {
+    let exclude_file = if (not $no_1g1r) and ($system == "arcade") {
         build-arcade-exclude-file $dat_path
     } else {
         null

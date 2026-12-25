@@ -47,7 +47,6 @@ stdenvNoCC.mkDerivation {
 
       const out = {
         arcade: entries,
-        fbneo: entries,
       };
       fs.writeFileSync(process.argv[2], JSON.stringify(out));
     ' "$src/download_mame_aknf.bat" "$out/share/all-killer-no-filler/games.json"

@@ -32,8 +32,8 @@ stdenvNoCC.mkDerivation {
       vm.runInNewContext(src + "\nthis.__data = data;", ctx);
 
       const platformToSystems = {
-        "Arcade (Mame 2003+)": ["arcade", "fbneo"],
-        "SNK - Neo Geo": ["neogeo", "fbneo"],
+        "Arcade (Mame 2003+)": ["arcade"],
+        "SNK - Neo Geo": ["neogeo"],
         "Atari - 2600": ["atari2600"],
         "Nintendo - NES": ["nes"],
         "Nintendo - SNES": ["snes"],

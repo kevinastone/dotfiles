@@ -105,10 +105,7 @@ export def complete-scrape-sources []: nothing -> list<record<value: string, des
             value: "screenscraper"
             description: "ScreenScraper (default, best for consoles)"
         }
-        {
-            value: "arcadedb"
-            description: "ArcadeDB (best for arcade/fbneo/neogeo)"
-        }
+        {value: "arcadedb", description: "ArcadeDB (best for arcade/neogeo)"}
         {value: "thegamesdb", description: "TheGamesDB"}
         {value: "mobygames", description: "MobyGames"}
     ]

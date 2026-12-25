@@ -198,7 +198,7 @@ export def "main thumbnails" [
     let unsupported = $targets | where {|sys| $sys not-in $supported }
     if ($unsupported | is-not-empty) {
         error make {
-            msg: $"System\(s\) not supported by libretro-thumbnails: ($unsupported | str join ', '). For arcade/fbneo/neogeo, use `retro-manage scrape <system> --source arcadedb`."
+            msg: $"System\(s\) not supported by libretro-thumbnails: ($unsupported | str join ', '). For arcade/neogeo, use `retro-manage scrape <system> --source arcadedb`."
         }
     }
 
