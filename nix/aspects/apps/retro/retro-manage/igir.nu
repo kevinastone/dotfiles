@@ -23,6 +23,20 @@ def is-headered [system: string]: nothing -> bool {
     $system in ["atari7800" "atarilynx" "nes" "snes"]
 }
 
+def is-arcade [system: string]: nothing -> bool {
+    $system in ["arcade" "fbneo" "neogeo"]
+}
+
+def igir-write-args [system: string, action: string]: nothing -> list<string> {
+    if (is-arcade $system) {
+        [$action "zip" "--zip-exclude" "*.chd"]
+    } else if (is-headered $system) {
+        [$action "zip"]
+    } else {
+        [$action]
+    }
+}
+
 def build-arcade-exclude-file [dat_path: path]: nothing -> string {
     let junk = "(?i)(mahjong|mah-jong|quiz|casino|poker|pachinko|hanafuda|shogi|trivia|blackjack|roulette|slot machine|fruit machine|bingo|solitaire|crossword|chess|checkers|reversi|othello|medal|adult|strip|hentai|erotic)"
     let excluded = (
@@ -69,7 +83,7 @@ def igir-filter-args [
         ])
         if $exclude_file != null {
             $args = ($args | append ["--filter-regex-exclude" $exclude_file])
-        } else if $system not-in ["arcade" "fbneo" "neogeo"] {
+        } else if not (is-arcade $system) {
             $args = ($args | append [
                 "--filter-language"
                 "EN"
@@ -81,7 +95,7 @@ def igir-filter-args [
     if $filter != null {
         $args = ($args | append ["--filter-regex" $filter])
     }
-    if $system in ["arcade" "fbneo" "neogeo"] {
+    if (is-arcade $system) {
         $args = ($args | append ["--merge-roms" "fullnonmerged"])
     }
     $args
@@ -167,10 +181,10 @@ def curate-system [
             )
         } else {
             let action = if $move { "move" } else { "copy" }
-            let cmds = if (is-headered $system) { [$action "zip"] } else { [$action] }
+            let write_args = igir-write-args $system $action
             mkdir $output_dir
             let args = [
-                ...$cmds
+                ...$write_args
                 "--dat" $dat_path
                 "--input" $input_dir
                 "--output" $output_dir
@@ -278,9 +292,9 @@ def clean-system [
     }
 
     mkdir $staging_dir
-    let cmds = if (is-headered $system) { ["copy" "zip"] } else { ["copy"] }
+    let write_args = igir-write-args $system "copy"
     let args = [
-        ...$cmds
+        ...$write_args
         "--dat" $dat_path
         "--input" $rom_dir
         "--output" $staging_dir
