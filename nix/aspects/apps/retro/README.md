@@ -142,12 +142,16 @@ retro-manage scrape nes snes gba --videos
 # Scrape all non-empty systems under /opt/retro/roms
 retro-manage scrape --all --videos
 
-# Use an alternate source (screenscraper, thegamesdb, mobygames)
-retro-manage scrape arcade --source thegamesdb
+# Use an alternate source (screenscraper, arcadedb, thegamesdb, mobygames)
+# Note: arcadedb defaults to --threads 1 to avoid rate-limit connection resets
+retro-manage scrape arcade --source arcadedb
+retro-manage scrape arcade --source thegamesdb --threads 2
 
 # Rebuild gamelist.xml and media from local cache without hitting the network
 retro-manage scrape snes --regenerate-only
 ```
+
+Each scrape run finishes with a matched/unmatched summary and points to Skyscraper's skipped-ROM list (`~/.skyscraper/skipped-<platform>-<source>.txt` and `skipped-<platform>-cache.txt`).
 
 > **ScreenScraper credentials:** Managed declaratively via `sops-nix` in [`skyscraper.sops.yaml`](./skyscraper.sops.yaml) (`screenscraper_creds: "username:password"`). Edit with:
 >
