@@ -40,13 +40,18 @@ def igir-write-args [system: string, action: string]: nothing -> list<string> {
 
 def build-arcade-exclude-file [dat_path: path]: nothing -> string {
     let junk = "(?i)(mahjong|mah-jong|quiz|casino|poker|pachinko|hanafuda|shogi|trivia|blackjack|roulette|slot machine|fruit machine|bingo|solitaire|crossword|chess|checkers|reversi|othello|medal|adult|strip|hentai|erotic)"
-    let excluded = (
-        open --raw $dat_path
-        | parse -r '(?s)<(?:game|machine) name="([^"]+)"[^>]*>\s*<description>([^<]+)</description>'
-        | where capture1 =~ $junk
-        | each {|row| $"^($row.capture0)$" }
-        | str join "\n"
+    let names = (
+        parse-dat-games $dat_path
+        | where {|row| $row.description =~ $junk }
+        | get name
+        | uniq
     )
+    let excluded = if ($names | is-not-empty) {
+        let alts = $names | each {|n| regex-escape $n } | str join "|"
+        $"^\(?:($alts)\)$"
+    } else {
+        ""
+    }
     let tmp = mktemp --suffix .txt
     $excluded | save --force $tmp
     $tmp
@@ -186,7 +191,7 @@ def curate-system [
     let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
     let tmp_filter = $curated_res.filter_file
 
-    let exclude_file = if (not $no_1g1r) and ($system == "arcade") {
+    let exclude_file = if (not $no_1g1r) and ($effective_filter == null) and ($system == "arcade") {
         build-arcade-exclude-file $dat_path
     } else {
         null
@@ -310,7 +315,7 @@ def clean-system [
     let effective_filter = if $filter != null { $filter } else { $curated_res.filter_file }
     let tmp_filter = $curated_res.filter_file
 
-    let exclude_file = if (not $no_1g1r) and ($system == "arcade") {
+    let exclude_file = if (not $no_1g1r) and ($effective_filter == null) and ($system == "arcade") {
         build-arcade-exclude-file $dat_path
     } else {
         null

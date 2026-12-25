@@ -17,3 +17,7 @@ genesis:
     - "NHL 96"
     - "NHL 97"
     - "NHL 98"
+
+arcade:
+  include:
+    - nhl2k

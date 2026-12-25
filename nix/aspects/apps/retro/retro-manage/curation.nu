@@ -437,11 +437,12 @@ export def build-curated-dat-filter [system: string, dat_path: path, max_set: in
         | uniq
     )
 
-    let patterns = (
-        $matched
-        | each {|n| $"^(regex-escape $n)$" }
-        | str join "\n"
-    )
+    let patterns = if ($matched | is-not-empty) {
+        let alts = $matched | each {|n| regex-escape $n } | str join "|"
+        $"^\(?:($alts)\)$"
+    } else {
+        "^$"
+    }
     let tmp = mktemp --suffix .txt
     $patterns | save --force $tmp
 
