@@ -12,5 +12,8 @@
 #     - "Some Unwanted Game"
 genesis:
   include:
-    - publisher: "EA Sports"
-      name: "NHL"
+    - "NHL '94"
+    - "NHL 95"
+    - "NHL 96"
+    - "NHL 97"
+    - "NHL 98"
