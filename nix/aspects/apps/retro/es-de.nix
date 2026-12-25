@@ -86,6 +86,7 @@ let
             MediaDirectory = "${dataDirectory}/media";
             MediaViewerVideoAudio = false;
             ROMDirectory = "${dataDirectory}/roms";
+            ScreensaverType = "slideshow";
             ScreensaverVideoAudio = false;
             ShowHiddenFiles = true;
             ShowHiddenGames = false;
