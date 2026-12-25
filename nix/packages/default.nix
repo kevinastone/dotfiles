@@ -3,6 +3,7 @@ let
   # Custom packages built via pkgs.callPackage
   customPackages = {
     # keep-sorted start
+    all-killer-no-filler = ./all-killer-no-filler.nix;
     linuxcnc = ./linuxcnc;
     mesaflash = ./mesaflash.nix;
     tiny-best-set = ./tiny-best-set.nix;
