@@ -10,6 +10,13 @@
     lib.mkIf hostPlatform.isDarwin {
       services.colima = {
         enable = true;
+        # krunkit pulls in gfxstream, which fails to build with Clang 23 on Darwin (-Wincompatible-pointer-types);
+        # unnecessary here since the profile uses vmType = "vz".
+        package = pkgs.colima.override {
+          krunkit = {
+            meta.platforms = [ ];
+          };
+        };
         dockerPackage = pkgs.docker-client;
         limaHomeDir = "${config.xdg.dataHome}/lima";
         profiles.default = {
