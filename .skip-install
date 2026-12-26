@@ -1,6 +1,3 @@
-alfred/.*
-Brewfile
-.*\.markdown
 .*\.md
 macos.sh
 macos.d/.*
