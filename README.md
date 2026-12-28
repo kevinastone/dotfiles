@@ -35,7 +35,25 @@ sudo darwin-rebuild switch --flake ~/dotfiles
 
 ## NixOS Hosts
 
-Enter the devShell (`direnv allow` or `nix develop`) to get `colmena`, `nix-provision`, `nix-deploy`, `nixos-anywhere`, `nixos-rebuild`, `sops`, `age`, `tofu`, `gcloud`, and `qemu`.
+Enter the devShell (`direnv allow` or `nix develop`) to get `colmena`, `nix-installer-iso`, `nix-provision`, `nix-deploy`, `nixos-anywhere`, `nixos-rebuild`, `sops`, `age`, `tofu`, `gcloud`, and `qemu`.
+
+### Building a Bootable Installer ISO (`nix-installer-iso`)
+
+Builds a headless minimal NixOS installer ISO (`result/iso/*.iso`) with root SSH keys, mDNS, and Wi-Fi credentials baked in locally from `nix/aspects/networking/wifi/<profile>.sops.yaml` (defaults to `home`; requires `~/.config/sops/age/keys.txt` unless `--no-wifi` is passed):
+
+```sh
+nix-installer-iso [--system <triple>] [--builder <host>] [-o <out-link>] [--no-wifi] [profiles...]
+
+# Examples:
+# Build on a remote Linux host (needed from macOS) with default `home` Wi-Fi
+nix-installer-iso --builder ser8
+
+# Build for aarch64 without Wi-Fi credentials (Ethernet only)
+nix-installer-iso --builder ser8 --system aarch64-linux --no-wifi
+
+# Run without entering the devShell
+nix run .#nix-installer-iso -- --builder ser8
+```
 
 ### Provisioning a New Host (`nix-provision`)
 
