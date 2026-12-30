@@ -55,8 +55,13 @@ data "cloudflare_zones" "domain" {
 }
 
 resource "google_compute_address" "wireguard" {
-  name   = "wireguard"
-  region = var.region
+  name         = "wireguard-standard"
+  region       = var.region
+  network_tier = "STANDARD"
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "google_compute_firewall" "wireguard" {
@@ -100,7 +105,8 @@ resource "google_compute_instance" "wireguard" {
   network_interface {
     network = "default"
     access_config {
-      nat_ip = google_compute_address.wireguard.address
+      nat_ip       = google_compute_address.wireguard.address
+      network_tier = "STANDARD"
     }
   }
 
