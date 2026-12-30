@@ -56,10 +56,6 @@ in
   };
 
   config = {
-    deploy.targetHosts = lib.optionalAttrs (cfg.peers ? ${cfg.serverName}) {
-      ${cfg.serverName} = lib.mkDefault cfg.host;
-    };
-
     flake.aspects.vpn.provides = {
       client =
         { name, sopsFile }:
