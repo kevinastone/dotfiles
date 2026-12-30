@@ -69,6 +69,7 @@ in
           nixpkgs = import inputs.nixpkgs { system = "x86_64-linux"; };
           nodeSpecialArgs = lib.mapAttrs (name: _: nixosConfigs.${name}._module.specialArgs) deployableHosts;
           nodeNixpkgs = lib.mapAttrs (name: _: nixosConfigs.${name}.pkgs) deployableHosts;
+          allowApplyAll = false;
         };
 
         defaults = {
