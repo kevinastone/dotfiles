@@ -5,8 +5,8 @@ let
   server = cfg.peers.${cfg.serverName};
 
   clientPeers = map (entry: {
-    PublicKey = entry.value.publicKey;
-    AllowedIPs = [ "${entry.value.address}/32" ];
+    inherit (entry.value) publicKey;
+    allowedIPs = [ "${entry.value.address}/32" ];
   }) (lib.attrsToList (lib.filterAttrs (name: _: name != cfg.serverName) cfg.peers));
 in
 {

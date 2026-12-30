@@ -15,6 +15,7 @@
           sopsFile,
           privateKeySecret ? "wg_private_key",
           keepalive ? 25,
+          dynamicEndpointRefreshSeconds ? 300,
         }:
         {
           includes = [
@@ -23,38 +24,25 @@
           ];
 
           nixos =
-            { config, pkgs, ... }:
+            { config, ... }:
             {
-              environment.systemPackages = [ pkgs.wireguard-tools ];
-
               sops.secrets.${privateKeySecret} = {
                 inherit sopsFile;
-                owner = "systemd-network";
               };
 
               networking.firewall.trustedInterfaces = [ "wg0" ];
 
-              systemd.network = {
-                netdevs."50-wg0" = {
-                  netdevConfig = {
-                    Name = "wg0";
-                    Kind = "wireguard";
-                  };
-                  wireguardConfig.PrivateKeyFile = config.sops.secrets.${privateKeySecret}.path;
-                  wireguardPeers = [
-                    {
-                      PublicKey = publicKey;
-                      AllowedIPs = if builtins.isList allowedIPs then allowedIPs else [ allowedIPs ];
-                      Endpoint = endpoint;
-                      PersistentKeepalive = keepalive;
-                    }
-                  ];
-                };
-
-                networks."50-wg0" = {
-                  matchConfig.Name = "wg0";
-                  address = [ address ];
-                };
+              networking.wireguard.interfaces.wg0 = {
+                inherit dynamicEndpointRefreshSeconds;
+                ips = [ address ];
+                privateKeyFile = config.sops.secrets.${privateKeySecret}.path;
+                peers = [
+                  {
+                    inherit publicKey endpoint;
+                    allowedIPs = if builtins.isList allowedIPs then allowedIPs else [ allowedIPs ];
+                    persistentKeepalive = keepalive;
+                  }
+                ];
               };
             };
         };
@@ -74,13 +62,10 @@
           ];
 
           nixos =
-            { config, pkgs, ... }:
+            { config, ... }:
             {
-              environment.systemPackages = [ pkgs.wireguard-tools ];
-
               sops.secrets.${privateKeySecret} = {
                 inherit sopsFile;
-                owner = "systemd-network";
               };
 
               boot.kernel.sysctl."net.ipv4.ip_forward" = 1;
@@ -89,23 +74,10 @@
                 trustedInterfaces = [ "wg0" ];
               };
 
-              systemd.network = {
-                netdevs."50-wg0" = {
-                  netdevConfig = {
-                    Name = "wg0";
-                    Kind = "wireguard";
-                  };
-                  wireguardConfig = {
-                    ListenPort = listenPort;
-                    PrivateKeyFile = config.sops.secrets.${privateKeySecret}.path;
-                  };
-                  wireguardPeers = peers;
-                };
-
-                networks."50-wg0" = {
-                  matchConfig.Name = "wg0";
-                  address = [ address ];
-                };
+              networking.wireguard.interfaces.wg0 = {
+                inherit listenPort peers;
+                ips = [ address ];
+                privateKeyFile = config.sops.secrets.${privateKeySecret}.path;
               };
             };
         };
