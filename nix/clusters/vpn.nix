@@ -47,6 +47,11 @@ in
               type = lib.types.str;
               description = "WireGuard public key for this peer";
             };
+            enableJumpTargetHost = lib.mkOption {
+              type = lib.types.bool;
+              default = false;
+              description = "Use jump-<name> as the default deploy.targetHosts entry for this peer";
+            };
           };
         }
       );
@@ -56,6 +61,13 @@ in
   };
 
   config = {
+    deploy.targetHosts = lib.concatMapAttrs (
+      name: peer:
+      lib.optionalAttrs (name != cfg.serverName && peer.enableJumpTargetHost) {
+        ${name} = lib.mkDefault "jump-${name}";
+      }
+    ) cfg.peers;
+
     flake.aspects.vpn.provides = {
       client =
         { name, sopsFile }:

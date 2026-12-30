@@ -6,6 +6,7 @@ in
   vpn.peers.${hostName} = {
     address = "10.200.31.10";
     publicKey = "LXLm67LB2mplnC11JuhqOcBjkix9KD9OdiKFIDjoqVo=";
+    enableJumpTargetHost = true;
   };
 
   colmena.hosts.${hostName}.tags = [ "parents" ];
